@@ -1,0 +1,107 @@
+{
+  "candidates": [
+    {
+      "title": "Taking Trainium3 to the Track: Generating Videos with LTX-2.5",
+      "author": "David Corvoysier, Jingya Huang, Sayak Paul",
+      "organization": "Hugging Face (with AWS partnership hardware)",
+      "url": "https://huggingface.co/blog/video-trainium3",
+      "pub_date": "2026-11-27 (page: 'Published November 27, 2026'; META datePublished 2026-11-27T00:00Z). Note: midnight UTC timestamp, i.e. before the Edition 6 cutoff (~08:50 UTC Nov 27), but URL not in prior_urls and not covered by Edition 6",
+      "event_date": "2026-11-27",
+      "paywall": "none",
+      "kind": "engineering blog / performance case study",
+      "what_changed": "HF engineers got Lightricks' LTX-2.5 video+audio diffusion model running on an AWS Trainium3 (trn3.48xlarge, 64 NeuronCores) via diffusers and cut a 10-second clip with sound from 5 min 20 s (960x544, 4 cores) to 22-23 s (2048x1024, 32 cores) in five days, a 14x speedup at ~4x the pixels. Code published (dacorvo/video-generation); several fixes upstreamed or filed against diffusers and torch-neuronx.",
+      "mechanism": "Three classes of work: (1) make it run: custom tensor-parallel plan + attention processor per rank (transformer doesn't fit one NeuronCore; diffusers has no TP plan for LTX-2); pin pipeline to host with text encoder on CPU and move only transformer I/O to cores; compile one repeated block with compile_repeated_blocks (fixed NaN at one size, tracing 388 s -> 18 s); compute GELU in fp32 because torch-neuronx did bf16 GELU entirely in bf16 incl. constants (error vs fp32 0.297 -> 0.158; CPU bf16 0.160). (2) scale out: sequence parallelism splitting video tokens 8 ways on top of TP-4 (two custom attention processors via set_attn_processor) so graphs are small enough to load at 2048x1024; stage 2 at 3.0 s/step on 32 cores; embed only two timesteps for frame-conditioned shots. (3) make the host keep up: run pipeline on rank 0 only and broadcast call args (prompt encoding ~205 s -> 7.5 s); pack params into <=1 GiB buffers to work around allocator waste (memory/core 22.96 -> 10.2 GiB); choose resolution so sequence length is a multiple of 128 so attention hits the fast kernel (step 4.3 s -> 3.0 s, NEURON_LOGICAL_NC_CONFIG=2); VAE decode on NeuronCores split by frames with shared memory to rank 0 (357 s -> 1.6 s); .contiguous() before device copy of strided slices (16-core step 5.6 s -> 1.0 s); pin rank-0 threads to CPUs other ranks don't use and cap other ranks' thread pools (prompt encoding 7.4 -> 3.3 s, stage-1 step 0.9 -> 0.6 s); encode only real prompt tokens instead of 1024 padded (3.4 -> 1.4 s). Host time per clip fell ~280 s -> ~8 s (~35x); device time 45 s -> 15 s (3x).",
+      "evidence_quality": "First-party engineering write-up with detailed before/after tables, linked code and upstream issue numbers (diffusers#15420, diffusers#14725, torch-neuronx #1049, #1050, #1052, #1027). Single run setup, author-measured; CUDA comparison explicitly omitted (no reliable baseline); comparison is to LTX's own claimed API figure (23.7 s for 10 s 1080p). Three issues left unexplained (NaN at one size in single-graph compile, slow first keyframe-ending shot, latent upsampler won't load next to transformer). Vendor-partnership context (AWS hardware access).",
+      "independent_confirmation": "None. LTX API timing (23.7 s) and LTX B200 claim (6.8 s on 4x B200) are LTX's own claims, UNVERIFIED.",
+      "relevance": "Medium. Not agents/evals, but a concrete, transferable inference-ops lesson: on accelerators with compiled graphs, the host side (duplicate per-rank work, thread-pool starvation, padding, CPU decode) was the biggest end-to-end waste; shape choices decide whether the fast attention kernel is used; validate every sharding on CPU first (that's how the GELU precision bug was found); keep traced code stable because cache keys included file/line (edits forced up to 30-minute recompiles). Also a practical reproducibility pattern: a JSON 'film file' of shots with seeds and from/to frame chaining gives byte-for-byte reproducible output.",
+      "overlap_with_prior": "Low. Edition 6 ran HF's Inkling 2 Mini inference hill-climb (single RTX PRO 6000); this is a similar 'hill-climb inference on one box' genre but different hardware (Trainium3), model class (video diffusion) and lessons (multi-rank host contention, sequence parallelism). Could pair with it or run as a brief.",
+      "summary": "Hugging Face had a month on an AWS Trainium3 trn3.48xlarge (64 NeuronCores) and spent the last five days getting Lightricks' LTX-2.5 (joint video + audio generation) running through diffusers. Out of the box it doesn't run: the transformer doesn't fit on one NeuronCore and diffusers has no tensor-parallel plan for LTX-2. The first working attempt (model-card pipeline, transformer split over 4 cores plus patches) took ~5 min 20 s for a 10 s clip at 960x544, with the cores computing only ~45 s of that, and the target resolution was out of reach. Final: 22-23 s for a 10 s 2048x1024 clip with sound on 32 cores (half the machine), once models are loaded (~3 min to load, 80 s for the first clip), which the author says matches/beats LTX's paid API claim of 23.7 s for 10 s 1080p. Layout: TP-4 (capped by 32 attention heads and imposed by memory) x SP-8 (sequence parallelism over video tokens); SP is what lets one clip use 32 cores and what made 2048x1024 loadable by shrinking per-core graphs. Generation uses the model card's two-stage distilled recipe: 8 steps with LTX2Pipeline/LTX2ConditionPipeline, then LTX2LatentUpsamplePipeline x2 upscale, then 3 final steps. Fix table (make it work): TP plan + per-rank attention processor; host-pinned pipeline with text encoder on CPU; compile_repeated_blocks (NaN gone, tracing 388 s -> 18 s); fp32 GELU (torch-neuronx #1049; error vs fp32 0.297 -> 0.158 vs CPU bf16 0.160); SP-8 via two custom attention processors; embed only two timesteps for frame-conditioned shots. Fix table (make it fast): rank-0-only pipeline with args broadcast (prompt encode ~205 s -> 7.5 s); pack params into <=1 GiB buffers for torch-neuronx allocator (#1052; 22.96 -> 10.2 GiB per core); sequence length multiple of 128 tokens (generate at 1024x512 latent = 512 tokens/frame, NEURON_LOGICAL_NC_CONFIG=2; step 4.3 -> 3.0 s); VAE decode on NeuronCores split by frames, shared memory to rank 0 (357 s -> 1.6 s); .contiguous() before copying strided slices (#1050; 16-core step 5.6 -> 1.0 s); CPU pinning of rank 0 and thread caps for 31 other ranks (7.4 -> 3.3 s prompt encode; stage-1 step 0.9 -> 0.6 s); encode only real prompt tokens not 1024 padding (3.4 -> 1.4 s). Net: host time per clip ~280 s -> ~8 s (~35x), device time 45 s -> 15 s (3x at 4x pixels). Lessons stated: both host and device mattered, biggest end-to-end wins were on the host; plan for graph size on Trainium (shapes decide fast-kernel use; oversized graphs fail to load); check every split against CPU first; keep traced code stable (cache key included file+line of each traced op, up to 30 min recompile per graph; torch-neuronx#1027, now closed). Upstream: diffusers#15420 (open) fixes LTX-2 pipelines' text-encoder input placement; diffusers#14725 (open) unifies TP and context parallelism in ParallelConfig; a _tp_plan for LTX-2.5 is planned. Application layer: ~160 lines of Python read a JSON 'film' of shots (name, long paragraph prompt, optional seed, 'from'/'to' to start from last frames or end on first frames of another shot) and order shots so keyframes exist first ('pose to pose' vs 'straight ahead' like animation); same code + file + seeds reproduces the film byte for byte. Limits: details often wrong (goat got odd horns in 3 of 4 takes, so 4 takes per shot), per-shot sound doesn't carry across cuts, 20 s max shot. World-model experiment: conditioning on the first second of real robot head-cam footage (Fourier GR1-T2, from NVIDIA GR1-100) and a Boreas car clip, model invents plausible continuations and alternate events; one frame was insufficient (can't infer speed); prompt could not override motion implied by the footage. Unexplained: NaN in whole-graph compile at one size, slow first keyframe-ending shot per process, latent upsampler won't load beside transformer (stays on CPU)."
+    }
+  ],
+  "roster": [
+    {
+      "source": "Anthropic",
+      "posts_in_window": 0,
+      "latest_post_date": "2026-11-25",
+      "latest_post_title": "Migrating our Messages API to Rust (engineering/research; already covered in Edition 6)",
+      "notes": "Checked directly: anthropic.com/engineering (latest Nov 25), anthropic.com/research (latest Nov 25; then Nov 23 'Working with AI'), anthropic.com/news (latest Nov 20 IPO closing; header shows 'Latest news November 30' but no Nov 27-30 item listed), platform.claude.com release notes (latest Nov 23: EFS zero-data-retention beta, Opus 4.5 deprecation with retirement Jan 22 2027, webhook events external_storage.failed/recovered, Enterprise Analytics API count fixes), code.claude.com changelog (latest 2.1.332, Nov 25; dateModified Nov 25), claude.com/resources/articles (latest Nov 24: 'Turn artifacts into Mac and Windows apps', 'MCP servers can now ship skills, run tasks, and more'; Nov 23: 'Introducing Claude Ship', 'The enterprise guide to securing coding agents'). None in window. Note for editors: the Nov 23-24 claude.com items and the Nov 25 changelog (MCP-server skills beta, PreSkillShellCommand hook) are not in prior_urls, pre-date the window. alignment.anthropic.com unreachable: 'Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)'."
+    },
+    {
+      "source": "OpenAI",
+      "posts_in_window": 0,
+      "latest_post_date": "2026-11-24",
+      "latest_post_title": "GPT-6 models demonstrate intrinsic protein-design capabilities",
+      "notes": "Checked https://openai.com/news/rss.xml (658 items, lastBuildDate Mon 30 Nov 2026 08:47 GMT; newest pubDate Tue 24 Nov 2026 13:00 GMT, nothing dated Nov 25-30), openai.com/news (latest Nov 24), openai.com/research/index (latest Nov 24), openai.com/news/engineering (latest Nov 19 'Performance Factory'; Nov 18 'Inside the Codex sandbox'). Developer changelogs unreachable: platform.openai.com/docs/changelog, developers.openai.com/changelog/, developers.openai.com/codex/changelog/, developers.openai.com/blog all returned 'URLError: Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)', so API/Codex changelog entries in the window are unchecked."
+    },
+    {
+      "source": "Google DeepMind",
+      "posts_in_window": 0,
+      "latest_post_date": "2026-11-25",
+      "latest_post_title": "From spectrum to structure: Identifying molecules with Mass Spec Skills for Google Antigravity",
+      "notes": "deepmind.google/blog lists only month granularity; checked top items' pages: Mass Spec Skills datePublished 2026-11-25T17:00Z; top-listed 'Introducing Gemini 4 Neon' (blog.google) published 2026-11-18 (modified Nov 24). Next item is the quantum-verifier post already covered. Nothing in window. Mass Spec Skills (Nov 25, Agent Skills packaging for Antigravity; claims frontier-level retrieval accuracy with a lightweight model) is not in prior_urls if editors want it. ai.google.dev Gemini API changelog and developers.googleblog.com unreachable: 'Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)'."
+    },
+    {
+      "source": "Google Research",
+      "posts_in_window": 0,
+      "latest_post_date": "2026-11-25",
+      "latest_post_title": "Verifiable Social Reasoning for LLM Assistants",
+      "notes": "research.google/blog checked directly."
+    },
+    {
+      "source": "LangChain / LangGraph / LangSmith",
+      "posts_in_window": 0,
+      "latest_post_date": "2026-11-24",
+      "latest_post_title": "The Agent Lake (also Nov 24: How We Achieved ISO 42001 with LangSmith)",
+      "notes": "blog.langchain.com redirects to www.langchain.com/blog; checked directly. Nov 24 items not in prior_urls."
+    },
+    {
+      "source": "Microsoft Research",
+      "posts_in_window": 0,
+      "latest_post_date": "2026-11-17",
+      "latest_post_title": "Can AI help build a healthier future?",
+      "notes": "Blog HTML index rendered no post list; used https://www.microsoft.com/en-us/research/feed/ (latest Nov 17; TokenEconomizer Nov 16 already covered). Microsoft Azure AI docs not checked."
+    },
+    {
+      "source": "Hugging Face",
+      "posts_in_window": 1,
+      "latest_post_date": "2026-11-27",
+      "latest_post_title": "Taking Trainium3 to the Track: Generating Videos with LTX-2.5",
+      "notes": "Official blog: Trainium3 post (Nov 27, candidate). Nov 26 official posts not in prior_urls: 'Introducing the llama.cpp benchmark dashboard for AMD Ryzen and Radeon', 'Building on Nemotron 3.5 Parse'. Community posts in window: KVAE-3.0 tokenizer (kandinskylab, Nov 27 13:32Z; low relevance, not written up); 'AI Model Market Daily' (FINAL-Bench, Nov 27 03:42Z, pre-cutoff, low relevance)."
+    },
+    {
+      "source": "AWS",
+      "posts_in_window": 0,
+      "latest_post_date": "2026-11-23",
+      "latest_post_title": "Introducing the Amazon Bedrock Trusted Access API, with Enterprise Frontier Safeguards and Enterprise Data Controls for Claude models",
+      "notes": "Checked ML blog HTML index and /feed/ (newest pubDate Tue 24 Nov 05:01 GMT = Nov 23 PT). Not in prior_urls; pairs with Anthropic's Nov 23 EFS release note. aws.amazon.com/architecture not checked."
+    },
+    {
+      "source": "Cloudflare",
+      "posts_in_window": 0,
+      "latest_post_date": "2026-11-25",
+      "latest_post_title": "Introducing Search for Agents (already covered in Edition 6)",
+      "notes": "Checked AI tag page and main RSS; newest overall post is Nov 25."
+    },
+    {
+      "source": "NVIDIA",
+      "posts_in_window": 0,
+      "latest_post_date": "2026-11-25",
+      "latest_post_title": "How to Optimize NVFP4 Attention on NVIDIA RTX Blackwell Through Register Recycling",
+      "notes": "Checked developer.nvidia.com/blog and Atom feed (updated 2026-11-25T22:56Z)."
+    },
+    {
+      "source": "Databricks",
+      "posts_in_window": 0,
+      "latest_post_date": "2026-11-26",
+      "latest_post_title": "Rethinking read replicas for the lakebase architecture",
+      "notes": "Checked blog index and /feed (lastBuildDate Sat 28 Nov 13:43 GMT, newest item Nov 26 13:45 GMT)."
+    },
+    {
+      "source": "Weights & Biases",
+      "posts_in_window": 0,
+      "latest_post_date": "2026-07-22",
+      "latest_post_title": "An introduction to Physical AI",
+      "notes": "wandb.ai/site/articles listing is undated; checked top three article pages' datePublished (Jul 22, Jun 18, Jun 8 2026). wandb.ai/site/feed/ returned nothing parseable."
+    }
+  ]
+}
