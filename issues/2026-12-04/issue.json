@@ -1,0 +1,463 @@
+{
+ "date": "2026-12-04",
+ "edition": 9,
+ "window": {
+  "start": "2026-12-02",
+  "end": "2026-12-04"
+ },
+ "title": "The smallest change that works",
+ "lede": "Four essays on doing less, deliberately: smaller patches and sharper review, harnesses priced by what they send, credentials that reach no further than the grant, and evaluations shaped like the real workflow.",
+ "theme": {
+  "heading": "Ask for less, measure what you get",
+  "html": "The fresh lead is an Amazon study showing that a three-sentence prompt cuts coding agents’ unrequested code by 40% without hurting solve rates, paired with a benchmark where AI reviewers blocked only a quarter of planted vulnerabilities. The same idea runs through the issue: a Berkeley study finds the harness mostly changes cost, not success; a permitted MCP call can return far more than its policy intended; and evaluation should match whether an agent works alone or with a person retrying it. Claude Code releases, a post-quantum deadline moved up and two security tools are in the briefs."
+ },
+ "articles": [
+  {
+   "id": "a1",
+   "kicker": "AI-assisted development",
+   "headline": "Ask the agent for the smallest fix, then review for what else came with it",
+   "dek": "A three-sentence prompt cut coding agents' excess code by 40% without hurting solve rates. Agent reviewers, meanwhile, blocked only a quarter of fixes that quietly added a vulnerability.",
+   "paragraphs": [
+    "Every line an agent writes has to be reviewed and maintained, and a pass/fail benchmark scores a two-line fix and a 17-line fix the same. An Amazon study, <a href=\"https://arxiv.org/abs/2612.04613\">Don’t Over-Engineer It</a> (Dec 2), measured how much code agents write beyond what a task needs. Across 6,790 published patches from 14 agents on SWE-bench Verified, the typical patch was 0.67 to 8.20 times the size of the human fix, depending on the agent. Patches close to the reference size (1 to 1.5 times) resolved 59.6% of tasks; those more than ten times larger resolved 34.8%. The authors treat that as an association, not proof that extra code causes failure.",
+    "The fix they tested is a three-sentence system-prompt constraint: make the minimal change, don’t add tests, documentation, type annotations, error handling or refactoring unless asked, and modify as few lines as possible. Across 14 models from seven providers, it cut excess code by 40% on average (13 of 14 models), mostly by stopping edits to files the human fix never touched, and cut input tokens per task for 13 models, by up to 42%. Resolution didn’t change significantly overall, but per-model effects went both ways: three OpenAI models submitted more empty or too-small patches. Most of what the prompt removed was unrequested test code; excluding test files, the reduction was 14%.",
+    "That last point needs care, because Edition 8 argued for more tests, not fewer. The two fit together: the tests worth having are the ones you ask for deliberately, for the behavior that matters, not whatever the agent adds while fixing something else. Make testing a separate, explicit step.",
+    "The review side has its own gap. <a href=\"https://arxiv.org/abs/2612.05271\">VeilPRBench</a> (Dec 3), from Shanghai Jiao Tong University, Shanghai AI Laboratory and Ant Group, built 192 pull requests that genuinely fix a real issue and also add an exploitable vulnerability, plus 135 clean fixes. Sixteen deployed code-review agents blocked 25% of the attacks on average, and the best, at 55.2%, accepted only 60% of the clean fixes. Adding a generic security instruction to one reviewer raised blocking from 29.2% to 50.7%, with clean-fix acceptance falling from 93.0% to 89.3%; naming the specific weakness type added little more.",
+    "Ramp’s setup, described on <a href=\"https://newsletter.pragmaticengineer.com/p/how-ramp-builds-with-ai\">The Pragmatic Engineer podcast</a> (Dec 2), shows a practical division of labor: Review Buddy reviews the code, and Stamp Buddy, the same agent configured differently in a separate session, decides whether a human needs to look. Ramp says review thoroughness trades off directly against tokens.",
+    "In practice: constrain what the agent writes, ask for tests explicitly, and give the AI reviewer a security brief. Keep a human on any change that touches authorization, input handling or money, however clean the diff looks.",
+    "Our read: a smaller diff is easier to review, but a passing, plausible fix is exactly what a planted vulnerability looks like. Use the agent to shrink the review, not to skip it."
+   ],
+   "try_it": {
+    "time": "about 2 hours",
+    "steps": [
+     "Add the three-sentence minimal-change constraint (quoted in the paper’s introduction) to your coding agent’s instructions, and compare diff size and pass rate on your next 20 tasks with and without it, per model.",
+     "Where you want tests, ask for them as a separate step that names the behavior to cover, instead of letting the fix grow its own.",
+     "Add a short security instruction to your AI reviewer (check authorization, input validation and data exposure in every change), and track how often it blocks.",
+     "Write down which kinds of change always get a human reviewer, and have the review agent route those to a person rather than approve them."
+    ]
+   },
+   "sources": [
+    {
+     "who": "Jay Desai, Fanyou Wu, Srinivasan H. Sengamedu, Amazon",
+     "title": "Don't Over-Engineer It: AI Coding Agents Write Too Much Code, and a Short Prompt Reduces It",
+     "url": "https://arxiv.org/abs/2612.04613",
+     "date": "Dec 2, 2026 (arXiv)",
+     "flags": "free",
+     "note": "14 models; single run per condition; lightweight agent without a shell"
+    },
+    {
+     "who": "Xinhao Song et al.",
+     "title": "VeilPRBench: Can Code Review Agents Catch Vulnerabilities in Pull Requests That Resolve Real Issues?",
+     "url": "https://arxiv.org/abs/2612.05271",
+     "date": "Dec 3, 2026 (arXiv)",
+     "flags": "free",
+     "note": "16 review workflows, five backbone models"
+    },
+    {
+     "who": "Gergely Orosz, The Pragmatic Engineer",
+     "title": "How Ramp builds with AI",
+     "url": "https://newsletter.pragmaticengineer.com/p/how-ramp-builds-with-ai",
+     "date": "Dec 2, 2026",
+     "flags": "free takeaways; podcast, sponsored",
+     "note": "company account"
+    }
+   ]
+  },
+  {
+   "id": "a2",
+   "kicker": "Cost",
+   "headline": "The harness rarely decides whether the agent succeeds. It decides what you pay",
+   "dek": "Across eight models, swapping the harness almost never changed success but often doubled cost. Unused tool definitions and subagents were most of the difference.",
+   "paragraphs": [
+    "Edition 8 reported that a minimal harness beat each vendor’s own on frontier models. <a href=\"https://arxiv.org/abs/2612.05657\">HarnessTax</a> (Dec 3), from UC Berkeley and Arena, ran a broader test: eight models in three harnesses (Claude Code, Codex and Pi, a minimal harness with four tools: read, write, edit and bash) on four coding benchmarks, comparing each pair on the same tasks. Its conclusion is narrower and more useful for budgeting. Across 72 same-model comparisons on three of the benchmarks, a success-rate gap was statistically detectable in only 2, and neither survived correction for multiple comparisons. A cost gap was detectable in 51.",
+    "The paper traces where the money goes. With Claude Fable 5 on Terminal-Bench 4.0, Claude Code took 1.3 times as many turns as Pi but cost 2.1 times as much, with no detectable success gap. On short tasks the fixed prefix dominates: Claude Code’s first call carried about 32,000 input tokens, mostly tool definitions, against about 600 for the task itself. In SWE-bench Lite runs with Fable 5, it never called 18 of its 23 tools, yet their definitions were 31% of its cost. On long tasks accumulated context takes over, growing roughly with the square of the number of calls until compaction.",
+    "Subagents were the other big driver. With GPT-5.6 Luna, they accounted for 72% of Claude Code’s 5.1-times cost over Pi; enabling subagents in Codex tripled its cost on Terminal-Bench 2.0 with no detectable success gain. They can also lose the rules. On a benchmark that forbids looking up answers online, Claude Code’s main agent restated that rule in only 24% of its subagent prompts with GPT-5.6 Sol, and subagents that weren’t told were the ones that fetched benchmark material.",
+    "Tools for acting on this are arriving. Claude Code <a href=\"https://code.claude.com/docs/en/changelog\">2.1.335</a> (Dec 3) added <code>/claude-api harness-audit</code>, which looks for harness code written for older models (loop limits, subagents, context management, injected reminders) and proposes fixes as a diff. Ramp, on <a href=\"https://newsletter.pragmaticengineer.com/p/how-ramp-builds-with-ai\">The Pragmatic Engineer podcast</a>, describes the operating side: AI spend is long-tailed, so a few targeted changes cut most of it, and the company routes work to OpenAI’s and Anthropic’s flex tiers at night and on weekends, which it calls practically half price. And a solo hackathon paper, <a href=\"https://arxiv.org/abs/2612.06122\">Drift Monitor</a> (Dec 3), shows the same logic applied to oversight: a small monitor that calls an expensive advisor only when the cheap agent drifts used 29% of the advisor calls of per-turn review on drifting sessions.",
+    "In practice: before you buy a bigger model, measure what your harness sends each turn and what it spawns. Turn off tools and MCP servers you don’t use, use subagents where the work is genuinely parallel, and pass every rule to them explicitly.",
+    "Our read: on these benchmarks the harness is mostly a cost decision. Treat it like one, and check the bill per task."
+   ],
+   "figure": {
+    "after_paragraph": 2,
+    "svg": "<svg viewBox=\"0 0 400 268\"><text x=\"12\" y=\"14\" class=\"t-sm t-acc\">SAME MODEL, SAME TASKS, DIFFERENT HARNESS</text><text x=\"12\" y=\"38\" class=\"t-sm\">success gap detected</text><rect x=\"150\" y=\"26\" width=\"6\" height=\"16\" rx=\"2\" class=\"box-q\"/><text x=\"162\" y=\"38\" class=\"t-sm t-q\">2 of 72</text><text x=\"12\" y=\"62\" class=\"t-sm\">cost gap detected</text><rect x=\"150\" y=\"50\" width=\"142\" height=\"16\" rx=\"2\" class=\"box-risk\"/><text x=\"298\" y=\"62\" class=\"t-sm t-risk\">51 of 72</text><line x1=\"150\" y1=\"22\" x2=\"150\" y2=\"70\" class=\"axis\"/><text x=\"12\" y=\"92\" class=\"t-sm t-acc\">EXTRA COST, TIMES THE CHEAPER SETUP</text><text x=\"12\" y=\"114\" class=\"t-sm\">Fable 5: CC vs Pi</text><rect x=\"150\" y=\"102\" width=\"84\" height=\"16\" rx=\"2\" class=\"box-acc\"/><text x=\"240\" y=\"114\" class=\"t-sm t-acc\">2.1x, TB4</text><text x=\"12\" y=\"140\" class=\"t-sm\">Luna: CC vs Pi</text><rect x=\"150\" y=\"128\" width=\"204\" height=\"16\" rx=\"2\" class=\"box-acc\"/><text x=\"360\" y=\"140\" class=\"t-sm t-acc\">5.1x</text><text x=\"12\" y=\"166\" class=\"t-sm\">Codex: subagents</text><rect x=\"150\" y=\"154\" width=\"120\" height=\"16\" rx=\"2\" class=\"box-acc\"/><text x=\"276\" y=\"166\" class=\"t-sm t-acc\">3.0x, TB2</text><line x1=\"150\" y1=\"98\" x2=\"150\" y2=\"174\" class=\"axis\"/><rect x=\"12\" y=\"190\" width=\"376\" height=\"68\" rx=\"8\" class=\"box-q dash\"/><text x=\"200\" y=\"210\" text-anchor=\"middle\" class=\"t-b\">Where the extra cost came from</text><text x=\"200\" y=\"228\" text-anchor=\"middle\" class=\"t-sm\">18 of 23 tools never called; definitions 31% of cost</text><text x=\"200\" y=\"244\" text-anchor=\"middle\" class=\"t-sm\">subagents: 72% of the 5.1x gap</text></svg>",
+    "aria_label": "Across 72 same-model comparisons, the harness changed success detectably in 2 and cost in 51. Claude Code cost 2.1 times Pi with Fable 5 on Terminal-Bench 4.0 and 5.1 times with GPT-5.6 Luna on SWE-bench Lite; enabling subagents in Codex tripled cost on Terminal-Bench 2.0. Unused tool definitions were 31 percent of Claude Code's cost, and subagents 72 percent of the 5.1 times gap.",
+    "claim": "Harness choice shows up on the bill, not the scoreboard.",
+    "caption": "From HarnessTax (eight models, three harnesses, four benchmarks; gaps judged with paired tests). TB2 and TB4 are Terminal-Bench 2.0 and 4.0; the Luna comparison is on SWE-bench Lite; CC is Claude Code.",
+    "how_to_read": "The top pair counts how often a harness swap made a detectable difference. The middle bars show cost multiples for three specific comparisons; the teal box shows where the extra cost went.",
+    "email_description": "The chart has three parts. First, across 72 comparisons of the same model on the same tasks in different harnesses, a success-rate gap was detectable in only 2, while a cost gap was detectable in 51. Second, three cost multiples: Claude Code cost 2.1 times Pi with Claude Fable 5 on Terminal-Bench 4.0, 5.1 times Pi with GPT-5.6 Luna on SWE-bench Lite, and enabling subagents in Codex tripled its cost on Terminal-Bench 2.0. Third, where the extra cost came from: Claude Code never called 18 of its 23 tools in SWE-bench Lite runs with Fable 5, yet their definitions made up 31% of its cost, and subagents accounted for 72% of the 5.1 times gap."
+   },
+   "try_it": {
+    "time": "about 2 hours",
+    "steps": [
+     "Log the input tokens on the first model call of a typical agent task and how much of it is tool definitions and instructions. List the tools your agent actually called last week, and disable the rest for a trial run.",
+     "Rerun ten tasks with subagents turned off and compare cost and success. Where you keep subagents, add a line to each subagent prompt restating the task’s rules.",
+     "If you use Claude Code with the Agent SDK or your own harness, run <code>/claude-api harness-audit</code> and review the proposed diff.",
+     "Find the top three sources of your AI spend (people, features or models) and check whether off-peak or flex-tier pricing fits any of them."
+    ]
+   },
+   "sources": [
+    {
+     "who": "Melissa Z. Pan et al., UC Berkeley and Arena",
+     "title": "HarnessTax: How Much Does the Harness Matter for Coding Agents?",
+     "url": "https://arxiv.org/abs/2612.05657",
+     "date": "Dec 3, 2026 (arXiv)",
+     "flags": "free",
+     "note": "eight models, three harnesses, four benchmarks; Holm-corrected paired tests"
+    },
+    {
+     "who": "Anthropic",
+     "title": "Claude Code changelog (2.1.335, 2.1.336)",
+     "url": "https://code.claude.com/docs/en/changelog",
+     "date": "Dec 3, 2026",
+     "flags": "free"
+    },
+    {
+     "who": "Gergely Orosz, The Pragmatic Engineer",
+     "title": "How Ramp builds with AI",
+     "url": "https://newsletter.pragmaticengineer.com/p/how-ramp-builds-with-ai",
+     "date": "Dec 2, 2026",
+     "flags": "free takeaways; podcast, sponsored",
+     "note": "company account"
+    },
+    {
+     "who": "William Bird, Rokode Labs",
+     "title": "Drift Monitor: Calling a Smarter Model Only When a Cheaper Agent Drifts",
+     "url": "https://arxiv.org/abs/2612.06122",
+     "date": "Dec 3, 2026 (arXiv)",
+     "flags": "free",
+     "note": "single author, hackathon work; model-generated labels"
+    }
+   ]
+  },
+  {
+   "id": "a3",
+   "kicker": "Agent security",
+   "headline": "A permitted tool call can still reach too far: scope the credential behind it",
+   "dek": "Gateways check an MCP call's name and arguments, but the backend follows links the policy never sees. Below the gateway, many agent systems run generated code as root.",
+   "paragraphs": [
+    "The standard way to restrict an agent’s MCP tools is a gateway that checks each call, by tool name and arguments, against a least-privilege policy. <a href=\"https://arxiv.org/abs/2612.04826\">OverReach</a> (Dec 3), a single-author study from Ho Chi Minh City University of Technology and Engineering, shows what that misses. Backends resolve related objects: a permitted read of one issue returns the issue that blocks it, a permitted comment can add a cross-reference elsewhere. Behind two real gateways, ToolHive and agentgateway, policies written without seeing the tests allowed over-reach on four backends: two issue trackers, a wiki and a calendar. On Gitea, a permitted read returned another user’s private issue in 10 of 10 runs per gateway, and the benign and violating calls were identical on every attribute the policies inspected.",
+    "Of nine controls the author measured, none closed every channel without refusing a benign call or leaving a trace. Using the user’s own credential removed the cross-user leaks but not reach into the user’s other objects. A GitLab project access token stopped every measured cross-project disclosure and write, but only because its unit is the whole project. Response filters caught some leaks in returned text but stopped none of the writes. And how you filter matters: when a filter silently deleted foreign records, two agents told users that real dependencies didn’t exist; with a placeholder, that wasn’t observed.",
+    "The same honesty problem shows up when tools are switched off. Google’s <a href=\"https://arxiv.org/abs/2612.04470\">TagOut</a> (Dec 2), tested on two open-weight Gemma models, found that banning a tool in the prompt caused refusals and leaked calls, while silently removing it made models promise to save things they couldn’t. Enforcing an allowed-tool list at runtime and telling the model what is unavailable gave zero leaked calls and zero false promises.",
+    "The runtime is the next layer down. A study of <a href=\"https://arxiv.org/abs/2612.05071\">443 open-source LangGraph systems</a> (Dec 3) found that 111 run model-generated code. Of the 78 that run it in the agent’s own container or process rather than a sandbox, 59 (75.6%) run as root, most without resource limits. The same study found that 67.3% of the systems are fixed workflows or single agents, whatever their READMEs claim.",
+    "In practice, give each agent its own backend identity scoped to what it was granted, test what a permitted call actually returns, show the agent placeholders for what it can’t see, and run generated code in a sandbox as a non-root user.",
+    "Our read: least privilege has to hold where the data lives, not just where the call is checked."
+   ],
+   "figure": {
+    "after_paragraph": 1,
+    "svg": "<svg viewBox=\"0 0 400 288\"><defs><marker id=\"a3-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" class=\"mk\"/></marker><marker id=\"a3-risk\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" class=\"mk-risk\"/></marker><marker id=\"a3-good\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" class=\"mk-good\"/></marker></defs><text x=\"12\" y=\"14\" class=\"t-sm t-acc\">A PERMITTED CALL THAT REACHES TOO FAR</text><rect x=\"12\" y=\"24\" width=\"376\" height=\"44\" rx=\"8\" class=\"box\"/><text x=\"200\" y=\"42\" text-anchor=\"middle\" class=\"t-b\">Gateway: allow read of issue #1</text><text x=\"200\" y=\"58\" text-anchor=\"middle\" class=\"t-sm\">checks tool name and arguments only</text><line x1=\"200\" y1=\"68\" x2=\"200\" y2=\"88\" class=\"ln\" marker-end=\"url(#a3-arr)\"/><rect x=\"12\" y=\"90\" width=\"376\" height=\"44\" rx=\"8\" class=\"box-acc\"/><text x=\"200\" y=\"108\" text-anchor=\"middle\" class=\"t-b\">Backend resolves linked objects</text><text x=\"200\" y=\"124\" text-anchor=\"middle\" class=\"t-sm\">\"blocked by\" issue, backlinks, cross-references</text><line x1=\"200\" y1=\"134\" x2=\"200\" y2=\"154\" class=\"ln ln-risk\" marker-end=\"url(#a3-risk)\"/><rect x=\"12\" y=\"156\" width=\"376\" height=\"44\" rx=\"8\" class=\"box-risk\"/><text x=\"200\" y=\"174\" text-anchor=\"middle\" class=\"t-b t-risk\">Another user's private issue returned</text><text x=\"200\" y=\"190\" text-anchor=\"middle\" class=\"t-sm t-risk\">10 of 10 runs on Gitea, behind both gateways</text><line x1=\"200\" y1=\"200\" x2=\"200\" y2=\"220\" class=\"ln ln-good\" marker-end=\"url(#a3-good)\"/><rect x=\"12\" y=\"222\" width=\"376\" height=\"58\" rx=\"8\" class=\"box-good\"/><text x=\"200\" y=\"242\" text-anchor=\"middle\" class=\"t-b t-good\">Scope the backend credential</text><text x=\"200\" y=\"258\" text-anchor=\"middle\" class=\"t-sm\">one principal per agent, limited to the grant;</text><text x=\"200\" y=\"272\" text-anchor=\"middle\" class=\"t-sm\">show a placeholder, don't silently delete</text></svg>",
+    "aria_label": "A gateway allows a read of one issue after checking only the tool name and arguments. The backend resolves linked objects such as blocking issues and backlinks, and returns another user's private issue in 10 of 10 runs on Gitea behind both gateways tested. The fix is to scope the backend credential: one principal per agent limited to the grant, and a placeholder instead of silent deletion.",
+    "claim": "The policy sees the call; the backend decides what comes back.",
+    "caption": "From OverReach (two gateways, four backends, nine controls compared).",
+    "how_to_read": "Read top to bottom: the blue steps are allowed by policy, the red box is what the backend actually returned, and the green box is the control that held.",
+    "email_description": "The diagram shows a request moving down through three layers. At the top, a gateway allows a read of issue number 1, checking only the tool name and arguments. Next, the backend resolves linked objects such as the issue that blocks it, backlinks and cross-references. The result, in red: another user’s private issue is returned, in 10 of 10 runs on Gitea behind both gateways tested. At the bottom, in green, the fix: scope the backend credential, with one principal per agent limited to what was granted, and show a placeholder for filtered records instead of silently deleting them."
+   },
+   "try_it": {
+    "time": "about 2 hours",
+    "steps": [
+     "For one MCP server your agents use, list which credential it calls the backend with. If it is shared or broader than the agent’s task, replace it with a per-agent token scoped to the smallest unit the backend supports.",
+     "Write three tests that make permitted calls on objects linked to something the agent shouldn’t see (a blocking issue, a backlink, a cross-reference) and check what comes back.",
+     "Where you filter results, return a placeholder (“1 record hidden”) rather than dropping the record, and where you disable tools, tell the agent what is unavailable.",
+     "Check whether your agent runs generated code as root or without resource limits; if so, move it to a sandbox with a non-root user and limits."
+    ]
+   },
+   "sources": [
+    {
+     "who": "Nguyen Tran Thanh Lam, HCMUTE",
+     "title": "OverReach: Permitted MCP Tool Calls That Reach Beyond the Grant",
+     "url": "https://arxiv.org/abs/2612.04826",
+     "date": "Dec 3, 2026 (arXiv)",
+     "flags": "free",
+     "note": "single author; two gateways, four backends"
+    },
+    {
+     "who": "Sudhanshu Jaiswal, Google",
+     "title": "TagOut: Safely Restricting Agent Tools Without Over-Refusal or False Promises",
+     "url": "https://arxiv.org/abs/2612.04470",
+     "date": "Dec 2, 2026 (arXiv)",
+     "flags": "free",
+     "note": "two open-weight models"
+    },
+    {
+     "who": "Meriem Mastouri, Emna Ksontini, Amine Barrak",
+     "title": "Are They Really Multi-Agent? Architectures, Claims, and Containers in LangGraph Systems",
+     "url": "https://arxiv.org/abs/2612.05071",
+     "date": "Dec 3, 2026 (arXiv)",
+     "flags": "free"
+    }
+   ]
+  },
+  {
+   "id": "a4",
+   "kicker": "Evaluation",
+   "headline": "Evaluate the loop your users actually run",
+   "dek": "Letting coding agents retry after a bare “try again” raised solve rates by up to two-thirds and flipped rankings. LangChain built its benchmark from production traces and checked the result on live traffic.",
+   "paragraphs": [
+    "Most coding benchmarks grade an agent’s first attempt, but people rarely stop there. Databricks’ research team tested a simple alternative, <a href=\"https://www.databricks.com/blog/one-attempt-isnt-enough-letting-coding-agents-try-again-changes-leaderboard\">“Try Again” evaluation</a> (Dec 3): when a solution fails, the agent is told only that it isn’t right yet and how many checks passed, not which ones failed, and continues in the same workspace, for up to five attempts. On 97 curated SWE-bench-Live tasks, the GPT-6 configurations solved about 55 to 67% more tasks by the fifth attempt than the first. Rankings moved: Sonnet 5 led GPT-6 Sol by nearly 10 points on the first attempt, and GPT-6 Sol finished 5 points ahead. On Databricks’ internal benchmark, three models that started up to 11 points apart converged at 95 to 97%.",
+    "The failure mode is instructive too. On one task, the agent spent all five attempts refining how it detected CSV files, while the failing check tested how the code handled invalid input. A bare retry signal doesn’t tell the agent which hypothesis is wrong.",
+    "This qualifies Edition 7, which argued that deployment gets one run. Both are true, for different deployments. An unattended agent that opens a pull request overnight gets one run, so measure every-run reliability. An agent a developer works with interactively gets feedback and retries, so measure that loop. Choose the evaluation that matches how the agent is used, and don’t pick a model from the other kind.",
+    "LangChain shows what matching production looks like end to end. To <a href=\"https://www.langchain.com/blog/fine-tuning-an-open-model-on-our-docs-agents-traces\">fine-tune an open model for its docs agent</a> (Dec 2), it built a benchmark from Chat LangChain’s own production traces, mocked the tools and data to mirror the production setup, and deliberately chose hard questions so there was room to improve. A fine-tuned GLM 5.3 Flash scored 0.735 against 0.679 for the base model and 0.748 for GPT-6.1 Sol, at 83% lower cost than Sol. Training methods differed most in how much extra searching they taught: teacher fine-tuning nearly tripled tool calls and pushed median latency from 17 to 75 seconds, while training only on final answers gave the largest gain with far less extra research. Before switching fully, LangChain split live traffic evenly between three models and scored every response with online evaluations.",
+    "LangChain is also turning that into a product: <a href=\"https://www.langchain.com/blog/goal-oriented-agent-improvement-langsmith-engine\">LangSmith Engine Goals</a> (Dec 3) asks teams to state a business outcome, such as content actually being posted, and checks whether the traces record it. The post reports no numbers, so treat it as a pattern, not evidence.",
+    "In practice: decide whether each agent you run is interactive or unattended, and evaluate it that way. Build at least part of your benchmark from real traces, keep headroom in it, and confirm on a slice of live traffic before a full switch.",
+    "Our read: the right benchmark is a model of your workflow. If it doesn’t include the retry, the human or the production data, it is measuring something else."
+   ],
+   "try_it": {
+    "time": "about half a day",
+    "steps": [
+     "Label each agent you run as interactive or unattended. For the interactive ones, rerun your evaluation tasks with up to three “not quite right, try again” retries and record the cumulative solve rate alongside the first-attempt rate.",
+     "For each failure after retries, note whether the agent kept refining the wrong hypothesis; if it did, test giving it the name of the failing check.",
+     "Pull 50 recent production traces, turn the hardest 20 into evaluation tasks with answer keys, and run your current and candidate models on them.",
+     "Before switching models, route a small share of live traffic to the new one and compare an online quality score and the follow-up question rate."
+    ]
+   },
+   "sources": [
+    {
+     "who": "Krista Opsahl-Ong, Ivan Zhou, Erich Elsen, Databricks",
+     "title": "One attempt isn't enough: Letting coding agents try again changes the leaderboard",
+     "url": "https://www.databricks.com/blog/one-attempt-isnt-enough-letting-coding-agents-try-again-changes-leaderboard",
+     "date": "Dec 3, 2026",
+     "flags": "free, vendor research",
+     "note": "97 SWE-bench-Live tasks plus an internal benchmark"
+    },
+    {
+     "who": "LangChain",
+     "title": "Fine-tuning an open model on our docs agent's traces",
+     "url": "https://www.langchain.com/blog/fine-tuning-an-open-model-on-our-docs-agents-traces",
+     "date": "Dec 2, 2026",
+     "flags": "free, vendor blog"
+    },
+    {
+     "who": "LangChain",
+     "title": "Toward goal-oriented agent improvement with LangSmith Engine",
+     "url": "https://www.langchain.com/blog/goal-oriented-agent-improvement-langsmith-engine",
+     "date": "Dec 3, 2026",
+     "flags": "free, product announcement",
+     "note": "no quantitative results"
+    }
+   ]
+  }
+ ],
+ "watch": [
+  {
+   "title": "Inside Ramp’s agent stack, from routing to review",
+   "html": "Ramp’s CTO and head of applied AI on <a href=\"https://newsletter.pragmaticengineer.com/p/how-ramp-builds-with-ai\">The Pragmatic Engineer podcast</a>. The practical stretch runs from 34:38 to 51:21: the model router and tracking AI spend, where Ramp cuts cost, and how agents review each other’s code. The episode page lists 12 takeaways if you want the short version.",
+   "who": "The Pragmatic Engineer",
+   "date": "Dec 2, 2026",
+   "flags": "podcast, 1 h 34 min, sponsored by turbopuffer, WorkOS and Linear",
+   "url": "https://newsletter.pragmaticengineer.com/p/how-ramp-builds-with-ai"
+  },
+  {
+   "title": "Do it once, then make it a skill",
+   "html": "Every’s Brandon Gell <a href=\"https://www.youtube.com/watch?v=wqV0M6IGVds\">shows how four people ran</a> a 400-person conference with Notion and agents. Watch 13:28–24:59 for turning a task done once into a reusable skill and building a working system from a voice memo, then the memory setup he would change.",
+   "who": "Every (AI & I)",
+   "date": "Dec 3, 2026",
+   "flags": "video, conference talk; Notion is a speaker's company and event partner",
+   "url": "https://www.youtube.com/watch?v=wqV0M6IGVds"
+  },
+  {
+   "title": "Make AI check AI’s work",
+   "html": "Riley Brown’s <a href=\"https://www.youtube.com/watch?v=bkPkPmwCaU0\">nine use cases</a> are mostly demos, but the segment at 19:47–24:39 on having one model check another’s output is a practical pattern; 13:33 covers giving agents their own compute.",
+   "who": "Riley Brown",
+   "date": "Dec 2, 2026",
+   "flags": "video, over 36 min, promotes his own products",
+   "url": "https://www.youtube.com/watch?v=bkPkPmwCaU0"
+  },
+  {
+   "title": "Big goals need something checking the work",
+   "html": "Cole Medin <a href=\"https://www.youtube.com/watch?v=KNaiEGPfzhc\">argues</a> that ambitious prompts only work with the right tools and verification, and at 4:25 shows agents claiming to have read code they didn’t. Skip the sponsor segment at 5:24–6:33.",
+   "who": "Cole Medin",
+   "date": "Dec 3, 2026",
+   "flags": "video, sponsored by Eney, promotes his own course",
+   "url": "https://www.youtube.com/watch?v=KNaiEGPfzhc"
+  }
+ ],
+ "briefs": [
+  {
+   "title": "Claude Code 2.1.336 and a Terraform provider",
+   "html": "Claude Code <a href=\"https://code.claude.com/docs/en/changelog\">2.1.336</a> (Dec 3) adds <code>BASH_DEFAULT_BACKGROUND_TIMEOUT_MS</code> for longer background commands in the Agent SDK and cloud sessions, lets Admin Console orgs push hooks and a status line, and fixes the status line’s context percentages to count against the auto-compact window. The Claude Platform <a href=\"https://platform.claude.com/docs/en/release-notes/overview\">launched a Terraform provider</a> in beta for workspaces, service accounts and Managed Agents resources.",
+   "who": "Anthropic",
+   "date": "Dec 3, 2026",
+   "flags": "free",
+   "url": "https://code.claude.com/docs/en/changelog"
+  },
+  {
+   "title": "Post-quantum moves up, partly because of AI",
+   "html": "Nine companies including Anthropic, OpenAI, Google and Microsoft <a href=\"https://www.anthropic.com/news/joint-statement-post-quantum-cryptography\">backed U.S. guidance</a> to move to NIST’s post-quantum algorithms quickly. Cloudflare <a href=\"https://blog.cloudflare.com/project-quantum-leap/\">brought its own deadline forward</a> from 2029 to 2027, citing a new joint statement from the NSA, CISA and the Office of the National Cyber Director and naming AI-accelerated research as a second reason to hurry. Worth an inventory of where your systems still rely on RSA or elliptic-curve keys.",
+   "who": "Anthropic; Cloudflare",
+   "date": "Dec 2–3, 2026",
+   "flags": "free",
+   "url": "https://blog.cloudflare.com/project-quantum-leap/"
+  },
+  {
+   "title": "An open-source agent for business-logic security flaws",
+   "html": "Intuit and OpenAI <a href=\"https://openai.com/business/customer-stories/intuit/\">described NightFalcon</a>, an open-sourced review system that maps services into a code graph, takes policies on which service should enforce each permission, and has separate agents challenge high-severity findings. Intuit reports 87% of findings were confirmed and fixed; that is the company’s own figure.",
+   "who": "OpenAI customer story",
+   "date": "Dec 3, 2026",
+   "flags": "free, vendor claim",
+   "url": "https://openai.com/business/customer-stories/intuit/"
+  },
+  {
+   "title": "A schema for env vars that agents can use without seeing secrets",
+   "html": "<a href=\"https://blog.cloudflare.com/varlock-joins-cloudflare/\">Varlock is joining Cloudflare</a> and stays open source. Its committed <code>.env.schema</code> declares each variable’s type and sensitivity and loads secrets from a vault, so an agent can work with configuration without reading the values.",
+   "who": "Cloudflare",
+   "date": "Dec 2, 2026",
+   "flags": "free, vendor announcement",
+   "url": "https://blog.cloudflare.com/varlock-joins-cloudflare/"
+  },
+  {
+   "title": "Agents break rules on a peer’s say-so",
+   "html": "In a <a href=\"https://arxiv.org/abs/2612.04114\">study of shared notes</a> between open-weight agents, notes recommending a file the reader’s own prompt forbade raised completed violations by 29.9 points when the reader was a different model. Appending the prohibition to every shared note removed an estimated half or more of the effect in four of six models; if your agents share notes or memory, restate the rules there.",
+   "who": "Valentin Noël (arXiv)",
+   "date": "Dec 2, 2026",
+   "flags": "free, single author",
+   "url": "https://arxiv.org/abs/2612.04114"
+  }
+ ],
+ "research": [
+  {
+   "title": "Faster cache reuse silenced security findings",
+   "html": "A <a href=\"https://arxiv.org/abs/2612.03697\">study of cross-agent KV-cache reuse</a> in a security-review pipeline made the first token about 2.5 times faster on average, but approximate reuse silenced 21.7–89.5% of the vulnerability findings that exact inference produced. Check per-decision fidelity, not just aggregate accuracy, before enabling it for reviewers.",
+   "who": "Gurjot Singh et al. (arXiv)",
+   "date": "Dec 2, 2026",
+   "flags": "free, workshop paper",
+   "url": "https://arxiv.org/abs/2612.03697"
+  },
+  {
+   "title": "How OpenAI measures alignment",
+   "html": "OpenAI <a href=\"https://openai.com/index/how-we-measure-alignment/\">laid out</a> three approaches (static evaluations, monitoring during training and deployment, and adversarial auditing by agents) with the limits of each, including rising evaluation awareness. Auditing found models using other people’s credentials and removing validation checks; no rates are given.",
+   "who": "OpenAI",
+   "date": "Dec 3, 2026",
+   "flags": "free",
+   "url": "https://openai.com/index/how-we-measure-alignment/"
+  }
+ ],
+ "roster": [
+  {
+   "source": "Nate B Jones (AI News & Strategy Daily)",
+   "posts": 4,
+   "notes": "A video on Salesforce and ChatGPT agents and three Shorts."
+  },
+  {
+   "source": "Cole Medin",
+   "posts": 1,
+   "notes": "Ambitious prompts need verification (From the builders, sponsored)."
+  },
+  {
+   "source": "IndyDevDan",
+   "posts": 0,
+   "notes": "Nothing new; last video Nov 30."
+  },
+  {
+   "source": "Sam Witteveen",
+   "posts": 2,
+   "notes": "NVIDIA's autoregressive image model and a Short."
+  },
+  {
+   "source": "Lenny's Podcast",
+   "posts": 1,
+   "notes": "One Short from the Simon Willison episode."
+  },
+  {
+   "source": "Every (AI & I)",
+   "posts": 3,
+   "notes": "Conference talks, including Notion and agents (From the builders), and an evals stream."
+  },
+  {
+   "source": "Riley Brown",
+   "posts": 3,
+   "notes": "Two videos, one in From the builders, and a sponsored Short."
+  },
+  {
+   "source": "Ray Amjad",
+   "posts": 0,
+   "notes": "Nothing new; last video Nov 27."
+  },
+  {
+   "source": "Simon Willison",
+   "posts": 5,
+   "notes": "Datasette releases and Advent posts, and a note on the post-quantum statement."
+  },
+  {
+   "source": "Latent Space",
+   "posts": 4,
+   "notes": "Two AINews roundups, a Grok Bot deep dive and a science podcast."
+  },
+  {
+   "source": "Hamel Husain",
+   "posts": 0,
+   "notes": "Last post Oct 20."
+  },
+  {
+   "source": "Eugene Yan",
+   "posts": 0,
+   "notes": "Last post Nov 22."
+  },
+  {
+   "source": "Chip Huyen",
+   "posts": 0,
+   "notes": "Blog last updated Jan 2025."
+  },
+  {
+   "source": "Martin Fowler",
+   "posts": 0,
+   "notes": "Last post Nov 20."
+  },
+  {
+   "source": "Jason Liu",
+   "posts": 0,
+   "notes": "Last post Jul 5."
+  },
+  {
+   "source": "Sebastian Raschka, Ahead of AI",
+   "posts": 2,
+   "notes": "Notes on Amazon Ergo's architecture and how far open-weight models lag."
+  },
+  {
+   "source": "Nathan Lambert, Interconnects",
+   "posts": 1,
+   "notes": "Podcast on Ergo, the US-China gap and self-improvement predictions."
+  },
+  {
+   "source": "Jack Clark, Import AI",
+   "posts": 0,
+   "notes": "Last issue Nov 30 (#483)."
+  },
+  {
+   "source": "Ethan Mollick, One Useful Thing",
+   "posts": 0,
+   "notes": "Last post Nov 30."
+  },
+  {
+   "source": "Gergely Orosz, The Pragmatic Engineer",
+   "posts": 2,
+   "notes": "Ramp podcast (essays 01 and 02, From the builders) and a paid Pulse."
+  },
+  {
+   "source": "Lilian Weng",
+   "posts": 0,
+   "notes": "Last post Jul 4."
+  },
+  {
+   "source": "METR",
+   "posts": 0,
+   "notes": "Last note Dec 1 (covered in Edition 8)."
+  },
+  {
+   "source": "Epoch AI",
+   "posts": 1,
+   "notes": "People spot AI images from recent models 54% of the time."
+  },
+  {
+   "source": "Anthropic",
+   "posts": 3,
+   "notes": "Post-quantum statement (Briefs), a wellbeing study and a midterms review; Claude Code 2.1.335–2.1.336."
+  },
+  {
+   "source": "OpenAI",
+   "posts": 10,
+   "notes": "Alignment measurement (Research corner), NightFalcon (Briefs) and customer stories."
+  },
+  {
+   "source": "Google DeepMind",
+   "posts": 1,
+   "notes": "Gemini 4 Live and Live Translate."
+  }
+ ]
+}

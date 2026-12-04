@@ -1,0 +1,185 @@
+{
+ "candidates": [
+  {
+   "title": "Joint statement on transition to post-quantum cryptography",
+   "author": "Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI, Oracle (joint)",
+   "organization": "Anthropic (host page)",
+   "url": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography",
+   "pub_date": "2026-12-02 (page datePublished 2026-12-02, dateModified 2026-12-03T23:14Z). Anthropic's X post announcing it decodes to 2026-12-03 03:18 UTC, so public release was after the Edition 8 cutoff.",
+   "event_date": "2026-12-02/03",
+   "paywall": "none",
+   "kind": "industry statement / security advisory",
+   "what_changed": "Nine companies jointly endorse U.S. government guidance urging organizations to migrate to NIST PQC algorithms (ML-KEM, ML-DSA) 'as soon as possible'. Simultaneous NSA advisory (per Latent Space) told national-security-system owners/vendors to move 'immediately', citing discoveries frontier AI labs disclosed privately about cryptography in use today.",
+   "mechanism": "Statement text is two sentences: 'We strongly support the guidance issued by the U.S. government urging organizations to move to the algorithms in the NIST PQC standards and to accelerate the migration as soon as possible. We are working to support organizations and governments in implementing this change across the internet.' No algorithms named as affected, no technical details.",
+   "evidence_quality": "Primary statement read; it is short and contains no technical claims. The underlying 'AI-discovered cryptographic weakness' is NOT disclosed. NSA advisory and ONCD/NSA/CISA joint statement could not be read (nsa.gov blocked by proxy); their content here comes only from Latent Space quotes: 'recent SI advances do not present an immediate and widespread threat to that cryptography. However... expeditiously upgrade' (UNVERIFIED against primary).",
+   "independent_confirmation": "Cloudflare blog (read) confirms it accelerated its full-PQ timeline from 2029 to 2027 'based on our own risk analysis and the NSA's joint statement'. Cloudflare CEO Matthew Prince quote via Simon Willison: 'Yes, we were briefed on something. Yes, it's a big deal... urgent to move encrypted systems to post-quantum (maybe more appropriately called post-AI) standards.' Latent Space reports FT says findings 'did not compromise RSA-2048' and Yehuda Lindell reads weaknesses as classical not quantum (both UNVERIFIED, secondhand).",
+   "relevance": "High for security/ops readers: concrete action item this week is a crypto inventory (RSA/ECC/SHA-1/AES-128 usage), enabling hybrid PQ TLS (X25519MLKEM768) and PQ SSH keys, and prioritizing hardware with baked-in trust roots. Also an AI-security story: AI-accelerated cryptanalysis is now driving government migration timelines. Note: Simon Willison's quote and Latent Space's list omit Meta; the Anthropic page lists Meta among signatories.",
+   "overlap_with_prior": "New. Not in prior issues (no PQC/crypto items in prior_urls).",
+   "summary": "On Dec 2-3 2026 Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI and Oracle published a two-sentence joint statement backing U.S. government guidance to move to NIST PQC algorithms and accelerate migration 'as soon as possible'. It accompanied (per Latent Space AINews, Dec 2) an NSA advisory telling owners and vendors of U.S. national security systems to transition 'immediately', citing cryptographic discoveries frontier AI labs disclosed privately, and a separate ONCD/NSA/CISA statement saying recent advances 'do not present an immediate and widespread threat' but industry and government must 'expeditiously upgrade'. Affected algorithms are unspecified; Latent Space reports CNSA 2.0 (AES-256, SHA-384/512, ML-KEM, ML-DSA) as the recommended suite and that the Cryptography Incident Review Group (CIRG) concluded the new quantum algorithm needs vastly more computation than existing attacks; Filippo Valsorda reportedly reads the advisory as a possible warning about 256-bit elliptic curves (all UNVERIFIED: nsa.gov, cirg.org, words.filippo.io blocked). Cloudflare's CEO said they were briefed and it is 'a big deal'; Cloudflare moved its fully-post-quantum target from 2029 to 2027 and reports 73% of human traffic to Cloudflare is already PQ-encrypted. Practical steps circulated (UNVERIFIED, via Latent Space Dec 3): hybrid PQ SSH key `ssh-keygen -t mldsa44-ed25519`, agent prompts to audit RSA/ECC/SHA-1/AES-128 use, an open-source migrate-post-quantum agent skill, Cognition Devin Security PQ scan; DNS root key is RSA-2048 with planned move to P-256."
+  },
+  {
+   "title": "Post-quantum cryptography is still safe (updated Dec 3: Cloudflare accelerates full-PQ target to 2027)",
+   "author": "JP Aumasson, Mari Galicer, Christopher Patton, Bas Westerbaan",
+   "organization": "Cloudflare",
+   "url": "https://blog.cloudflare.com/pq-is-still-safe/",
+   "pub_date": "2026-12-01T01:04Z (original); update note dated Dec 3, 2026 (dateModified 2026-12-03T17:52Z)",
+   "event_date": "2026-11-30 (Anthropic lattice papers) / 2026-12-03 (timeline change)",
+   "paywall": "none",
+   "kind": "vendor engineering/research blog",
+   "what_changed": "Dec 3 update: 'Based on our own risk analysis and the NSA's joint statement, we have accelerated our timeline to be fully post-quantum from 2029 to 2027.' Body analyzes Anthropic's Nov 30 lattice-cryptography papers (four papers with Lean formalization).",
+   "mechanism": "Anthropic's main paper gives quantum algorithms against Module-LWE and Module-SIS (the problems under ML-KEM and ML-DSA). Cloudflare argues it is a 'galactic algorithm': needs billions of logical qubits (today: thousands; 10-100x scaling needed to break classical crypto), and attacking ML-DSA would cost on the order of 2^x with x > 1000 versus a 2^128 target for the smallest ML-DSA instance; exponential, not quasi-polynomial, as security level scales; orders of magnitude slower than best classical attacks. Conclusion: quantum computers are far more likely to break ECC/RSA before lattices, so migrating to lattice PQC remains correct.",
+   "evidence_quality": "Primary vendor analysis by named cryptographers; read in full. Numbers are Cloudflare's reading of Anthropic's paper estimates. Anthropic papers themselves not read in this slice.",
+   "independent_confirmation": "Latent Space AINews (Dec 3) reports observers say the NSA briefing is separate from Anthropic's lattice papers and Prince said they are unrelated (UNVERIFIED). One critic called the blog a SASE/Zero Trust pitch (UNVERIFIED).",
+   "relevance": "High: the clearest primary explainer of why the PQ alarm does not mean ML-KEM/ML-DSA are broken; gives a concrete industry timeline (2027) readers can benchmark against. Stats: Cloudflare began migration 2019, PQ for all websites/APIs 2022, 73% of human traffic PQ-encrypted.",
+   "overlap_with_prior": "New; original Dec 1 post not in prior issues (Anthropic Nov 30 lattice papers also absent from prior_urls). Pair with joint statement.",
+   "summary": "Cloudflare's cryptography team says Anthropic's Nov 30 papers (quantum algorithms for Module-LWE/Module-SIS, Lean-formalized) are theoretical and do not affect deployed systems: they require billions of logical qubits and would cost ~2^(>1000) operations against ML-DSA vs a 2^128 target, slower than classical attacks, i.e. a galactic algorithm. They expect AI-assisted cryptanalysis to accelerate finding attacks and to 'shave off a bit of security' but say standards carry margins; 'AI doesn't change whether a cryptographic system is secure. It changes how quickly we understand its exact security level.' Dec 3 update: Cloudflare moves its fully-post-quantum target from 2029 to 2027 citing its own risk analysis and the NSA joint statement. 73% of human traffic to Cloudflare already PQ-encrypted; PQ enabled for all websites/APIs since 2022."
+  },
+  {
+   "title": "How Far Behind Are Open-Weight Models?",
+   "author": "Sebastian Raschka",
+   "organization": "independent (sebastianraschka.com)",
+   "url": "https://sebastianraschka.com/blog/2026/how-far-behind-are-open-weight-models.html",
+   "pub_date": "2026-12-03T09:23-06:00",
+   "event_date": "2026-12-03",
+   "paywall": "none",
+   "kind": "quick note / analysis",
+   "what_changed": "Quantifies open-weight lag behind the proprietary frontier from May 2024 to Dec 2026 using Artificial Analysis Progress Index v1; prompted by the PQC announcements (how much time open models buy before capabilities diffuse).",
+   "mechanism": "For each open-weight release, lag = days between weights going public and the first day a publicly available proprietary model matched or exceeded its score.",
+   "evidence_quality": "Single-author analysis on third-party index (AA Progress Index v1); method stated; data chart not independently reproduced. Labs may have reached scores earlier with private models (author caveat).",
+   "independent_confirmation": "None; Latent Space Dec 3 cites it as 'open models lag the frontier by about 6 months, which may buy migration time'.",
+   "relevance": "Medium: useful framing for security/threat-modeling (time until frontier capabilities are in open weights) and for model selection.",
+   "overlap_with_prior": "Ergo itself covered in Edition 8; this lag analysis is new.",
+   "summary": "Lag at release: Llama 3.1 405B 71 days, DeepSeek-R1 130 days, Kimi K3 95 days, Amazon Ergo 175 days. As of Dec 3 2026 Claude Fable 5.2 leads the proprietary frontier at 368 (AA Progress Index v1). Kimi K3.1 Pro leads open-weight at 337, a level Claude Fable 5.1 reached 93 days earlier (64 days when Kimi weights released Nov 4). Amazon Ergo leads US open-weight at 323, a level Claude Fable 5 reached 177 days earlier (175 days at its Dec 1 weights release). Chinese and US open-weight leaders are about 3 months apart by this measure."
+  },
+  {
+   "title": "Amazon Ergo 1.1T Architecture Notes",
+   "author": "Sebastian Raschka",
+   "organization": "independent",
+   "url": "https://sebastianraschka.com/blog/2026/amazon-ergo-1-1t-architecture-notes.html",
+   "pub_date": "2026-12-02T09:22-06:00 (15:22 UTC, after Ed8 cutoff)",
+   "event_date": "2026-12-01 (Ergo release)",
+   "paywall": "none",
+   "kind": "quick note",
+   "what_changed": "Architecture read of Amazon's open-weight Ergo (1.1T total / 55B active).",
+   "mechanism": "Sliding-window attention + grouped-query attention; RoPE + NoPE hybrid; squared ReLU instead of SwiGLU in FFN/MoE experts (as in Nemotron 3 Nano/Super 30B-A3B). Ranks fifth by size among open-weight models (Kimi K3/K3.1 Pro 2.8T/104B active; DeepSeek V4-Pro 1.6T/49B; LongCat-2.5 1.6T/~48B; Ergo 1.1T/55B). Leads US open-weight models on AA Intelligence Index, just behind Kimi K3.1 Pro.",
+   "evidence_quality": "Expert commentary, short; architecture from released config.",
+   "independent_confirmation": "Latent Space AINews Dec 2 Reddit recap: 256 routed experts/layer, 8 active + 1 shared, 1M context, 128K max output, weights 626GB MXFP4 / 1.17TB MXFP8 / 2.22TB BF16, day-one SGLang/vLLM, no GGUF (UNVERIFIED secondhand). Vals Index #5 open-weight 56.2% at $2.18/test; AA says ~139K output tokens/task vs 11K for GPT-6.1 Terra medium (UNVERIFIED).",
+   "relevance": "Low-medium: Ergo already covered in Ed8; useful only as a brief add-on (token-hungry, huge footprint).",
+   "overlap_with_prior": "Overlaps Edition 8 (AWS re:Invent Ergo). Only include if new material advances it (e.g. AA token-usage finding).",
+   "summary": "Raschka notes Ergo uses classic SWA+GQA, RoPE/NoPE hybrid, squared-ReLU experts; 1.1T/55B active; top US open-weight on AA Intelligence Index behind Kimi K3.1 Pro. Secondhand: AA scores 38, level with GPT-6.1 Terra medium, but uses ~139K output tokens per task vs 11K, i.e. much higher effective cost; Bedrock $1/$3 per M tokens, 400 tok/s (2,200 Turbo preview)."
+  },
+  {
+   "title": "Deep Dive on Grok Bot 1.0 - Lauren Tan & Matt Palmer, SpaceXSI (Latent Space podcast)",
+   "author": "swyx / Latent Space; guests Lauren Tan, Matt Palmer",
+   "organization": "Latent Space",
+   "url": "https://latent.space/p/deep_dive_on_grok_bot_1_0_lauren_tan_matt_palmer_spacexsi/",
+   "pub_date": "2026-12-04T04:16Z (Dec 3 PT)",
+   "event_date": "recorded at AI Engineer CODE",
+   "paywall": "none",
+   "kind": "podcast (63 min)",
+   "length": "63 min",
+   "short": false,
+   "sponsored": "Supported by Jira from Atlassian (sponsor read)",
+   "worth_watching": "15:27 11,000 PRs and revert rate; 17:22 making a skill restate the task; 24:20 optimizing skills with SkillOpt; 26:56 blind comparisons and skill evals; 31:32 what the harness owns; 44:00 a bot with its own computer",
+   "what_changed": "Grok Bot 1.0 (team bot in Slack/meetings that hands work to cloud coding agents in Cursor Projects) walkthrough by its builders.",
+   "mechanism": "Per show notes: bot sits in meetings, matches ideas to what each person is working on, and routes them; one bot triages X feedback and hands to a second bot that launches cloud coding agents; skills are made to restate the task before working; skills evaluated via blind comparisons and rubrics; always-on agent given a dedicated computer.",
+   "evidence_quality": "Show notes only; transcript (rss.beehiiv.com) and grok.com announcement blocked by proxy, video not watched. Numbers: ~11,000 merged PRs in October, <1/5 new features (guest estimate).",
+   "independent_confirmation": "None read.",
+   "relevance": "Medium: practical skill-eval and harness patterns, but primary not verified; needs transcript before featuring.",
+   "overlap_with_prior": "New.",
+   "summary": "Lauren Tan's team merged about 11,000 PRs in October; she estimates under a fifth were new features, most bugs/polish/reliability/speed; her AIE CODE talk shows revert rate and app performance alongside volume (talk: https://youtu.be/O_zcc6Xl12g). Episode covers restating tasks in skills, SkillOpt, blind-comparison rubric evals for skills, what the harness still owns, and dedicated computers for always-on agents. UNVERIFIED beyond show notes."
+  },
+  {
+   "title": "AINews: NSA, Frontier Labs, and Hyperscalers Raise Highest Alert to Move to Post-Quantum Cryptography Now",
+   "author": "swyx",
+   "organization": "Latent Space (AINews roundup, secondhand)",
+   "url": "https://latent.space/p/ainews-nsa-frontier-labs-and-hyperscalers-raise-highest-alert-to-move-to-post-quantum-cryptography-n/",
+   "pub_date": "2026-12-03T06:03Z (Dec 2 PT)",
+   "event_date": "2026-12-02",
+   "paywall": "none",
+   "kind": "news roundup",
+   "what_changed": "Roundup; lead is PQC alert. Other leads (all UNVERIFIED, primaries not read, for other slices): Perplexity disclosed a two-week campaign by an autonomous agent seeking Bedrock credentials (peak ~48,000 requests in 13 min; one operator prompt spawned 276 parallel tasks for 19.5 h; two other companies breached) - x.com/perplexity_ai/status/2128207263114703053, perplexity.ai blocked; OpenAI internal coding-agent metrics (median daily agent spend $1,500->$2,400; zero-intervention success on 2-4h tasks 23%->46%) via dl_weekly; Dots 1Password sign-in and ChatGPT Wallet with per-purchase approval and card never exposed to agent; OpenAI models on-prem via AWS AI Factories; Claude on-prem via AWS AI Factories (The Register); Agent Management Science (reorganizing same agents 35%->78% on hardest ArXivMath); semantic collapse in multi-agent conversations (Nature MI, 13 interventions failed); Harness Leaderboard on Hugging Face; Flint 1.1 tool-call error <=0.4% across six harnesses; Freehand (already Ed8).",
+   "mechanism": "n/a (roundup)",
+   "evidence_quality": "Secondary aggregation of tweets; treat every figure as UNVERIFIED.",
+   "independent_confirmation": "PQC portion confirmed via Anthropic joint statement and Cloudflare blog.",
+   "relevance": "Lead source; Perplexity autonomous-agent attack is a strong security lead if another slice can reach the primary.",
+   "overlap_with_prior": "Freehand and Ergo overlap Ed8.",
+   "summary": "See what_changed. Use as pointer list, not as citation."
+  },
+  {
+   "title": "AINews: Bots drive Cognition to $78B, Baseten at $30B - Bots are Hot!",
+   "author": "swyx",
+   "organization": "Latent Space (AINews roundup, secondhand; discloses advisory relationship with Cognition)",
+   "url": "https://latent.space/p/ainews-bots-drive-cognition-to-78b-baseten-at-30b-bots-are-hot/",
+   "pub_date": "2026-12-04T04:47Z (Dec 3 PT)",
+   "event_date": "2026-12-03",
+   "paywall": "none",
+   "kind": "news roundup",
+   "what_changed": "Leads (UNVERIFIED, primaries not read): Cognition raised $3B+ at $78B, run rate ~$900M->$1.4B since Sept, daily merged Devin PRs +95%; Baseten $3B Series G at $30B, NDR >400%; Perplexity Code Mode (models write JS that runs tools in parallel and filters outputs before entering context); Gemini API system_input step changes instructions/tools mid-session without invalidating cache; Anthropic Terraform provider public beta for Managed Agents, workspaces, keys; Artificial Analysis open-sourced Tokedex router; ShellBench: agents breach a safety requirement in 15.7% of attempts; Arena Safety Leaderboard replayed 735 harmful requests from 180K real agent sessions, ~15% compliance, 28.8% with retries; Noeri: agent scored 97.2% by reading a public answer key, excluding gamed attempts cut a score from 64% to 20%; 'BenchGate' 100% public vs 53-64% private; Hamel Husain recap of audit failures (unsandboxed graders, mismatched harnesses, open internet); multi-agent swarms match single-agent accuracy on SWE-sweep, just faster; Proactive Compute (Stanford) up to 15x less test-time compute; SemiAnalysis: Claude Ultra $200 plan worth $11,726 at API prices (58.6x); Cursor/Grok Build drops non-Grok models from subscriptions.",
+   "mechanism": "n/a (roundup)",
+   "evidence_quality": "Secondary; UNVERIFIED.",
+   "independent_confirmation": "PQC section consistent with primaries read.",
+   "relevance": "Lead source: Gemini system_input, Perplexity Code Mode, Anthropic Terraform provider, Arena Safety Leaderboard and reward-hacking items are actionable if primaries are confirmed by tool-changelog/lab slices.",
+   "overlap_with_prior": "Ergo overlaps Ed8.",
+   "summary": "See what_changed."
+  }
+ ],
+ "roster": [
+  {
+   "source": "Simon Willison",
+   "posts_in_window": 5,
+   "latest_post_date": "2026-12-03",
+   "latest_post_title": "Creating tables and data entry in Datasette (Datasette Advent Day 3)",
+   "notes": "In window: datasette 1.0a47 release (Dec 2 20:09 UTC), Datasette Charts advent day 2, Matthew Prince quote on PQC joint statement (Dec 3 05:06), datasette-graphql 3.1a0 (queries run as signed-in actor), advent day 3. Only the PQC quote is in scope; led to joint statement candidate. Dec 4 archive 404 (no posts yet)."
+  },
+  {
+   "source": "Latent Space",
+   "posts_in_window": 4,
+   "latest_post_date": "2026-12-03 (PT) / 2026-12-04T04:47Z",
+   "latest_post_title": "Bots drive Cognition to $78B, Baseten at $30B - Bots are Hot!",
+   "notes": "AINews PQC alert (Dec 2 PT), Sri Kosuri/Octant podcast on LLMs and the scientific method (Dec 2 PT, out of lens, not read), Grok Bot 1.0 deep dive, AINews Cognition/Baseten. Ergo AINews was Dec 1 PT (pre-window). Transcript host rss.beehiiv.com and grok.com blocked by proxy."
+  },
+  {
+   "source": "Hamel Husain",
+   "posts_in_window": 0,
+   "latest_post_date": "2026-10-20",
+   "latest_post_title": "How To Use Decision Models for Evals",
+   "notes": "No blog posts in window. Latent Space mentions a Husain recap of eval audit failures (likely an X post, not on hamel.dev)."
+  },
+  {
+   "source": "Eugene Yan",
+   "posts_in_window": 0,
+   "latest_post_date": "2026-11-22",
+   "latest_post_title": "Lessons from 12 Evals: Where They Break and What to Measure Instead",
+   "notes": "Already used in a prior issue (eugeneyan.com/writing/public-evals in prior_urls)."
+  },
+  {
+   "source": "Chip Huyen",
+   "posts_in_window": 0,
+   "latest_post_date": "2025-01-16",
+   "latest_post_title": "Common pitfalls when building generative AI applications",
+   "notes": "Blog inactive since Jan 2025."
+  },
+  {
+   "source": "Martin Fowler",
+   "posts_in_window": 0,
+   "latest_post_date": "2026-11-20",
+   "latest_post_title": "Fragments: November 20",
+   "notes": "Per recent-changes page; nothing since Nov 20."
+  },
+  {
+   "source": "Jason Liu",
+   "posts_in_window": 0,
+   "latest_post_date": "2026-07-05",
+   "latest_post_title": "If You Want Taste, You're Gonna Have to Eat",
+   "notes": "Latest dated post on jxnl.co/writing/."
+  },
+  {
+   "source": "Sebastian Raschka, Ahead of AI",
+   "posts_in_window": 2,
+   "latest_post_date": "2026-12-03",
+   "latest_post_title": "How Far Behind Are Open-Weight Models?",
+   "notes": "Magazine latest Nov 15 (Understanding Positional Embeddings, already used). Blog quick notes in window: Ergo architecture notes (Dec 2 15:22 UTC), open-weight lag (Dec 3). 'What Counts as an Algorithmic Secret' is Dec 1 (pre-window)."
+  }
+ ]
+}
