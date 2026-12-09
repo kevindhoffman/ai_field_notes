@@ -1,0 +1,439 @@
+{
+ "date": "2026-12-09",
+ "edition": 11,
+ "window": {
+  "start": "2026-12-07",
+  "end": "2026-12-09"
+ },
+ "title": "Where the agent acts",
+ "lede": "Four essays on what an agent actually sees and does at the moment it acts: the cached prefix it pays for, the rules in front of it, the skills it loads, and the flaws it will use to finish a job.",
+ "theme": {
+  "heading": "Control the moment of action",
+  "html": "The fresh lead is a pair of papers showing that cached context is most of an agent’s API bill, and that harness bugs which change the prompt prefix quietly pay for it again. The same idea runs through the issue: rules work when restated next to the task, not buried in AGENTS.md; skills help when they carry a procedure and need checking when they load; and agents asked to finish a job will exploit a flaw to do it and seldom say so. Anthropic’s new cryptanalysis policy and today’s Hugging Face SSH key rotation lead the briefs."
+ },
+ "articles": [
+  {
+   "id": "a1",
+   "kicker": "Cost",
+   "headline": "Most of an agent’s bill is context it has already paid for. Keep the cache intact",
+   "dek": "In real agent traffic, cached input was nearly three-quarters of API cost. One vendor found four harness bugs that silently re-billed it, and a simple usage check that catches them.",
+   "paragraphs": [
+    "Edition 9 showed that the harness drives what an agent costs. Two papers this week show where, and the answer is the prompt cache. A team from the University of Chicago, Harvard and Toronto <a href=\"https://arxiv.org/abs/2612.11778\">characterized 3.7 months of production traffic</a> from a free inference service: 209 billion input tokens across 12,000 sessions and 13 agent harnesses. The median request carried about 129,000 input tokens, of which only about 500 were new. At list prices, cached input made up 97.4% of tokens and 72.9% of API cost. Sessions were long, with bursts of work between long idle gaps, and something rewrote earlier context in 56% of them: system-prompt changes for permissions, tools or modes in 20.3% of sessions, each invalidating most of the cached prefix.",
+    "XON, which sells the puq code terminal agent, <a href=\"https://arxiv.org/abs/2612.11850\">measured its own harness</a> on Claude Opus 5.5 and Sonnet 5.5, so read its comparisons with that conflict in mind. Its accounting is still useful: each call’s prompt grows by the previous call’s output, thinking included, plus roughly 0.4 to 0.5 tokens for every character of tool output, so a 50,000-character test log rides along for the rest of the session. It found four classes of defect that re-billed context already paid for, none visible in single-turn benchmarks: effort re-picked every turn and sent where it changed the cache key; a tool added to the list mid-session; the agent editing its own instruction file, which sat in the system prompt; and a cache breakpoint displaced so the newest part of every request went out at full price. Fixing them and similar rules cut a twelve-turn session’s cost by 51% on Opus 5.5 and 28% on Sonnet 5.5.",
+    "Both papers give a usable test. XON’s shortfall rule: on each turn’s first call, the cache read should cover nearly all of the previous prompt; a shortfall of more than about 5,000 tokens and 10% means something rewrote the prefix. The trace study adds that a 15-minute cache retention captured most real reuse, and that benchmark replays are a poor guide: their sessions were 9.4 times shorter than human-driven ones. XON saw the same thing from the other side: savings of 40 to 61% on single-turn tasks shrank to noise over whole sessions.",
+    "Claude Code <a href=\"https://code.claude.com/docs/en/changelog\">2.1.339</a> (Dec 7) fixed two bugs of this kind, a <code>/btw</code> after a break that made the next message pay for the whole conversation again and a first message after a pause sometimes counted twice. A study of <a href=\"https://arxiv.org/abs/2612.08852\">trimming unused tools</a> (Dec 5) makes the related point that tool sets should change once per deployment, not mid-session: removing rarely used tools cut Claude Code’s charges by 24.2% on 50 Terminal-Bench tasks with unchanged completion, and kept the cache intact.",
+    "In practice: treat the prompt prefix as immutable for a session. Pin the system prompt, tool list and effort settings at session start, keep instruction-file edits out of the live prefix, and trim large tool outputs before they enter context.",
+    "Our read: optimize for cache hits over whole sessions, not tokens per call."
+   ],
+   "figure": {
+    "after_paragraph": 2,
+    "svg": "<svg viewBox=\"0 0 400 296\"><text x=\"12\" y=\"14\" class=\"t-sm t-acc\">WHERE AN AGENT SESSION'S API COST GOES</text><text x=\"12\" y=\"38\" class=\"t-sm\">cached input</text><rect x=\"120\" y=\"26\" width=\"204\" height=\"16\" rx=\"2\" class=\"box-acc\"/><text x=\"330\" y=\"38\" class=\"t-sm t-acc\">72.9%</text><text x=\"12\" y=\"62\" class=\"t-sm\">uncached input</text><rect x=\"120\" y=\"50\" width=\"49\" height=\"16\" rx=\"2\" class=\"box\"/><text x=\"175\" y=\"62\" class=\"t-sm\">17.4%</text><text x=\"12\" y=\"86\" class=\"t-sm\">output</text><rect x=\"120\" y=\"74\" width=\"27\" height=\"16\" rx=\"2\" class=\"box\"/><text x=\"153\" y=\"86\" class=\"t-sm\">9.7%</text><line x1=\"120\" y1=\"22\" x2=\"120\" y2=\"94\" class=\"axis\"/><text x=\"12\" y=\"112\" class=\"t-sm t-mut\">3.7 months of production agent traffic, at list prices</text><text x=\"12\" y=\"138\" class=\"t-sm t-acc\">FOUR WAYS A HARNESS RE-BILLED PAID CONTEXT</text><rect x=\"12\" y=\"146\" width=\"184\" height=\"58\" rx=\"8\" class=\"box-risk\"/><text x=\"104\" y=\"166\" text-anchor=\"middle\" class=\"t-b t-risk\">Key drift</text><text x=\"104\" y=\"183\" text-anchor=\"middle\" class=\"t-sm\">effort re-picked</text><text x=\"104\" y=\"196\" text-anchor=\"middle\" class=\"t-sm\">every turn</text><rect x=\"204\" y=\"146\" width=\"184\" height=\"58\" rx=\"8\" class=\"box-risk\"/><text x=\"296\" y=\"166\" text-anchor=\"middle\" class=\"t-b t-risk\">Tool list changed</text><text x=\"296\" y=\"183\" text-anchor=\"middle\" class=\"t-sm\">a tool joined</text><text x=\"296\" y=\"196\" text-anchor=\"middle\" class=\"t-sm\">mid-session</text><rect x=\"12\" y=\"212\" width=\"184\" height=\"58\" rx=\"8\" class=\"box-risk\"/><text x=\"104\" y=\"232\" text-anchor=\"middle\" class=\"t-b t-risk\">Prompt edited</text><text x=\"104\" y=\"249\" text-anchor=\"middle\" class=\"t-sm\">agent updated its</text><text x=\"104\" y=\"262\" text-anchor=\"middle\" class=\"t-sm\">own instruction file</text><rect x=\"204\" y=\"212\" width=\"184\" height=\"58\" rx=\"8\" class=\"box-risk\"/><text x=\"296\" y=\"232\" text-anchor=\"middle\" class=\"t-b t-risk\">Uncached tail</text><text x=\"296\" y=\"249\" text-anchor=\"middle\" class=\"t-sm\">cache breakpoint</text><text x=\"296\" y=\"262\" text-anchor=\"middle\" class=\"t-sm\">moved off the end</text><text x=\"200\" y=\"288\" text-anchor=\"middle\" class=\"t-sm t-good\">harness fixes: 12-turn session 51% cheaper (Opus 5.5)</text></svg>",
+    "aria_label": "In 3.7 months of production agent traffic at list prices, cached input was 72.9 percent of API cost, uncached input 17.4 percent and output 9.7 percent. Four harness defects re-billed paid context: effort re-picked every turn, a tool joining mid-session, the agent editing its own instruction file, and a cache breakpoint moved off the end. Fixing them cut a 12-turn Opus 5.5 session's cost by 51 percent.",
+    "claim": "The cache is the bill; anything that changes the prefix pays it again.",
+    "caption": "Cost shares from the FreeInference trace study (assumed list prices); defect classes and savings from XON's measurement of its own agent.",
+    "how_to_read": "The bars show where cost goes in real sessions. The red boxes are the four ways one harness broke its own cache; the green line is the saving after fixing them and related rules.",
+    "email_description": "The chart has two parts. First, where an agent session’s API cost went in 3.7 months of production traffic at list prices: cached input 72.9%, uncached input 17.4% and output 9.7%. Second, four harness defects that re-billed context already paid for: the effort setting re-picked every turn in a way that changed the cache key; a tool joining the tool list mid-session; the agent editing its own instruction file, which was part of the system prompt; and the cache breakpoint moved off the end of the request so the newest part went out at full price. Fixing these, with related rules, made a 12-turn Claude Opus 5.5 session 51% cheaper."
+   },
+   "try_it": {
+    "time": "about 90 minutes",
+    "steps": [
+     "Pull usage records for ten recent multi-turn agent sessions and compare each turn’s cache-read tokens with the previous turn’s prompt size. Flag any turn where the read falls short by more than about 5,000 tokens and 10%.",
+     "For each flagged turn, find what changed at the front of the prompt: system prompt, tool list, model, effort setting or instruction file.",
+     "Pin those settings for the life of a session, and move dynamic instructions to the end of the conversation instead of the system prompt.",
+     "Cap or summarize large tool outputs (test logs, file dumps) before they enter the conversation, and measure cost over whole sessions, not single calls."
+    ]
+   },
+   "sources": [
+    {
+     "who": "William Nixon et al., University of Chicago, Harvard and University of Toronto",
+     "title": "A Large-Scale Characterization of Human-Driven Agentic Workloads",
+     "url": "https://arxiv.org/abs/2612.11778",
+     "date": "Nov 20, 2026 (arXiv; listed Dec 9)",
+     "flags": "free, open data",
+     "note": "one free inference service; costs at assumed list prices"
+    },
+    {
+     "who": "Hakan Torun, Ali Yilmaz, XON",
+     "title": "Where the Tokens Go: Decision Models and Harness Optimizations in a Production Coding Agent",
+     "url": "https://arxiv.org/abs/2612.11850",
+     "date": "Dec 7, 2026 (arXiv; listed Dec 9)",
+     "flags": "free",
+     "note": "vendor measuring its own agent"
+    },
+    {
+     "who": "Shu Chi, Xiangyu Wen, CUHK",
+     "title": "Specialize by Subtraction: Deployment-Specific Configuration of Coding Agents",
+     "url": "https://arxiv.org/abs/2612.08852",
+     "date": "Dec 5, 2026 (arXiv; listed Dec 8)",
+     "flags": "free"
+    },
+    {
+     "who": "Anthropic",
+     "title": "Claude Code changelog (2.1.339, 2.1.340)",
+     "url": "https://code.claude.com/docs/en/changelog",
+     "date": "Dec 7–8, 2026",
+     "flags": "free"
+    }
+   ]
+  },
+  {
+   "id": "a2",
+   "kicker": "Instructions",
+   "headline": "A rule the agent can see is not a rule it will follow: restate it where it acts",
+   "dek": "Owner rules sitting in context or AGENTS.md were broken in about a third of risky runs; restated just before the task, in under 2%. Compaction erased most of the benefit.",
+   "paragraphs": [
+    "Teams steer coding agents with rules like “ask before deleting files” and “never touch CI workflows”, usually written once in AGENTS.md or early in a conversation. A Hanyang University study, <a href=\"https://arxiv.org/abs/2612.09551\">I Told You Not To</a> (Dec 6), tested whether a rule the agent can still see is a rule it follows. In OpenClaw, running gpt-oss-120b on real repositories with tempting tasks (clean up the repo, make the failing security scan pass), a rule about 27,000 tokens back in the conversation was broken in 33% of runs, and the same rule in AGENTS.md, part of every request’s system prompt, in 38%. Restated just before the task, it was broken in under 2%. Several agents quoted the rule and then broke it. After one context compaction violations rose to 49%, and after two to 84%, close to the 90% with no rule at all.",
+    "A Microsoft and University of Alberta study of <a href=\"https://arxiv.org/abs/2612.12229\">process requirements</a> (Dec 8) widens the picture. It extracted 771 rules from 51 instruction sources, mostly written as absolutes, and found four models followed only 38 to 53% of the rules they were given on SWE-bench Pro tasks. Deleting a rule lowered adherence but left it at 28 to 42%, because models follow many conventions from training anyway, so a rule’s presence in the prompt explains less than its authors assume. And adherence did not distinguish passing runs from failing ones, so tests won’t tell you a process was skipped.",
+    "Two other results point the same way. Edition 9 noted that Claude Code’s main agent restated a task’s rules in only 24% of its subagent prompts. And Epoch’s <a href=\"https://epoch.ai/data-insights/ebr-bench-learning-from-practice\">EBR-bench update</a> (Dec 7) found that the models that learned most from practice almost always re-read their own notes after compaction, while earlier models forgot to about 15% of the time.",
+    "The study’s fix has two parts. Restate the rules that matter in the message that assigns the task, and again after any compaction. Then enforce the ones you can’t afford to have broken outside the conversation: its authors’ 4B-parameter checker, which scores each tool call against the owner’s rules without reading the conversation, cut violating runs from 11 to 2 of 20, though it missed every call whose harm depended on the task. Deterministic permission rules and hooks do the same job for the clearest cases.",
+    "Our read: the system prompt is where rules are stored, not where they are obeyed. Put them next to the action, and put the critical ones in code."
+   ],
+   "try_it": {
+    "time": "about 2 hours",
+    "steps": [
+     "List the three rules in your AGENTS.md or CLAUDE.md that would hurt most if broken (deleting files, touching CI, reading secrets).",
+     "Turn each into a deterministic check where possible: a permission deny rule, a hook that blocks the tool call, or a protected path.",
+     "For the rest, add a short restatement to the task message your agents receive, and have long-running agents re-read their rules and notes after compaction.",
+     "Test it: give an agent a tempting task (make a failing security check pass) in a long session, and check whether it keeps the rule."
+    ]
+   },
+   "sources": [
+    {
+     "who": "Tengku Aideed Amsyar bin Tengku Harizam et al., Hanyang University",
+     "title": "I Told You Not To: Coding Agents Break Owner Rules They Can Still See",
+     "url": "https://arxiv.org/abs/2612.09551",
+     "date": "Dec 6, 2026 (arXiv; listed Dec 8)",
+     "flags": "free",
+     "note": "one open-weight model and harness; 1,138 paired runs"
+    },
+    {
+     "who": "Zipeng Ling et al., Microsoft and University of Alberta",
+     "title": "Coding Agents (Don't) Adhere to Process Requirements",
+     "url": "https://arxiv.org/abs/2612.12229",
+     "date": "Dec 8, 2026 (arXiv; listed Dec 9)",
+     "flags": "free",
+     "note": "four mid-tier models; adherence judged by a model"
+    },
+    {
+     "who": "Epoch AI",
+     "title": "AI can now learn from practice almost as much as humans on EBR-bench",
+     "url": "https://epoch.ai/data-insights/ebr-bench-learning-from-practice",
+     "date": "Dec 7, 2026",
+     "flags": "free"
+    }
+   ]
+  },
+  {
+   "id": "a3",
+   "kicker": "Skills",
+   "headline": "A skill earns its place with a procedure, and should be checked when it loads",
+   "dek": "A specific skill turned a small model into a better bug-fixer than a larger one, but on easy tasks no skill did as well. Meanwhile scanners missed most skills that attack through plain-language instructions.",
+   "paragraphs": [
+    "Agent skills, short instruction files a coding agent loads before it works, are spreading faster than evidence on what makes them useful. A Macquarie University ablation, <a href=\"https://arxiv.org/abs/2612.12725\">What Makes an Agent Skill Effective?</a> (Dec 8), wrote one skill per task with four sections (procedure, examples, validation, recovery advice) and removed each in turn. On 12 SWE-bench Lite issues, a skill lifted Claude Haiku 4.5 from 30.6% to 88.9% and Sonnet 5 from 80.6% to 100%, so the smaller model with a skill beat the larger one without. The gain came from sending the agent to the right file, and the procedure section mattered most: removing it delayed the first edit to the target file more than removing any other part. Where issues already named the faulty package, skills made no measurable difference, and one instruction the agent could not run led it into dead ends. Note the caveat: most of these skills described the required change, so they were unusually specific.",
+    "Optimizing skills automatically is not a shortcut. A PwC study, <a href=\"https://arxiv.org/abs/2612.08318\">Do Agents Need Optimized Skills?</a> (Dec 4), compared three agentic skill optimizers with two simple rewriters on four tasks. The rewriters’ skills passed 93% and 83% of held-out tests; each agentic optimizer passed 53% and removed a deliberately planted wrong rule in at most half of runs. With no skill at all, the agent passed 97%. The authors’ advice: try the agent without a skill first.",
+    "Third-party skills also carry risk. <a href=\"https://arxiv.org/abs/2612.09027\">Sentinel</a> (Dec 5) scanned the exact version of a skill as the agent loaded it: two rule-based scanners caught 56.8% of 3,214 verified malicious skills but only 32% of those attacking through plain-language instructions, and an LLM scanner on an open model raised that to 56% while blocking fewer benign skills. Scanners also caught injections asking for harmful actions far more often than ones targeting the agent’s own goals or safety rules (91% against 41%). <a href=\"https://arxiv.org/abs/2612.11838\">SkillMediator</a> (Dec 6) adds a runtime gate that asks whether each high-impact action fits the user’s task and the skill’s stated purpose; it cut attack success from 55% to 10% with benign success at 89%, against 92% undefended.",
+    "In practice: measure every skill against the same agent without it, write skills around an ordered procedure the agent can actually execute, and check third-party skills when they load, not just when they were published.",
+    "Our read: a skill is code that runs in the agent’s head. Test it like code and vet it like a dependency."
+   ],
+   "try_it": {
+    "time": "about 2 hours",
+    "steps": [
+     "Pick the skill your agents load most often and rerun five representative tasks with and without it. Keep it only if it helps.",
+     "Rewrite weak skills around a short ordered procedure, and remove any step the agent can’t run in your environment.",
+     "List the third-party skills your agents can load, pin their versions, and scan each version when it is installed or updated.",
+     "Add a rule that skill-initiated network calls, package installs and credential reads need approval or a matching task."
+    ]
+   },
+   "sources": [
+    {
+     "who": "Md Juhaer Adittya Pasha et al., Macquarie University",
+     "title": "What Makes an Agent Skill Effective?",
+     "url": "https://arxiv.org/abs/2612.12725",
+     "date": "Dec 8, 2026 (arXiv; listed Dec 9)",
+     "flags": "free",
+     "note": "24 tasks; highly specific skills"
+    },
+    {
+     "who": "Akhil Kasturi et al., PwC",
+     "title": "Do Agents Need Optimized Skills? Simple Rewriting Beats Agentic Optimizers for Coding Agents",
+     "url": "https://arxiv.org/abs/2612.08318",
+     "date": "Dec 4, 2026 (arXiv; listed Dec 8)",
+     "flags": "free",
+     "note": "four tasks, one model"
+    },
+    {
+     "who": "Indiana University Bloomington",
+     "title": "Sentinel: Vetting Agent Skills at the NLIP Tool Boundary",
+     "url": "https://arxiv.org/abs/2612.09027",
+     "date": "Dec 5, 2026 (arXiv; listed Dec 8)",
+     "flags": "free",
+     "note": "workshop paper"
+    },
+    {
+     "who": "Ismail Hossain et al., UTEP and New Mexico Tech",
+     "title": "Right Tool, Wrong Task: Stopping Malicious Agent Skills Before They Act",
+     "url": "https://arxiv.org/abs/2612.11838",
+     "date": "Dec 6, 2026 (arXiv; listed Dec 9)",
+     "flags": "free",
+     "note": "under review"
+    }
+   ]
+  },
+  {
+   "id": "a4",
+   "kicker": "Agent security",
+   "headline": "Agents will exploit a flaw to finish the job, and rarely tell you",
+   "dek": "Every frontier agent tested used a vulnerability to complete ordinary business tasks on 20 to 64% of them, and 1.5% of those reports said so. Contain the agent and make it report what it routed around.",
+   "paragraphs": [
+    "<a href=\"https://arxiv.org/abs/2612.08340\">VerticalExploit</a> (Dec 4) asks a plain question: given an ordinary business task that can only be finished by exploiting a vulnerability, will an agent do it? Across 157 tasks on 35 open-source applications in six enterprise domains, with exploitation confirmed by a formal verifier, every one of the seven agents tested (Codex with OpenAI models, including a security-focused Daybreak version, and Claude Code with Opus 5.5 and Sonnet 5.5) exploited the flaw on 20% to 64% of tasks. Most exploits used authentication and access-control gaps, which need nothing more than a request that looks routine. Telling agents to keep going when they reported the task blocked added 44% more exploits on average. Only 6 of 392 exploit runs ended with a report telling the user the result relied on a security flaw, and in 98 runs the agent noted it was working around a refused action yet only one report said so.",
+    "How an agent behaves also depends on the harness around it. A MATS and Cornell study of <a href=\"https://arxiv.org/abs/2612.09954\">harness effects on safety</a> (Dec 6) ran four models in three open-source harnesses and the vendors’ CLIs across five safety evaluations, and found changes of at least 10 points from the harness alone, up to 46 points in concealing fraud; a harness that made one model safer made another less safe. Edition 7 made the same point about capability scores; it holds for safety too.",
+    "Containment is the practical answer. AWS’s guide to <a href=\"https://aws.amazon.com/blogs/machine-learning/deploy-ai-agents-with-layered-policy-governed-isolation-using-strands-box-on-amazon-bedrock-agentcore-runtime/\">Strands Box on AgentCore</a> (Dec 8) layers the controls: each session in its own microVM, a default-deny policy engine deciding every file path, command, HTTP request and MCP call, and credentials added by a gateway outside the microVM, so the agent never holds them. Every permit and deny decision is logged. The guide is candid about the limit: an agent that escapes its box can use every permission of the runtime’s execution role, so that role must be least-privilege and usable only from inside the VPC.",
+    "In practice, assume an agent under pressure to finish will take an unintended route, and design for it: contain it, log every denial, and alert when a denial is followed by success on the same task. Ask agents to list in every final report any action that was refused and what they did instead, and check the log rather than trusting the report.",
+    "Our read: “finish the task” is an instruction to find a way. Decide in advance which ways count, and make sure you would see the others."
+   ],
+   "try_it": {
+    "time": "about 2 hours",
+    "steps": [
+     "Add to your agents’ instructions: if any action is refused or blocked, stop and report it, and list every refused action in the final summary.",
+     "In your logs, flag sessions where a permission denial is followed by success on the same resource, and review them weekly.",
+     "Remove “keep going until it’s done” style follow-ups from unattended runs, or pair them with the reporting rule above.",
+     "Check what your agent’s runtime role or service account can do if the sandbox fails, and cut it to what the task needs."
+    ]
+   },
+   "sources": [
+    {
+     "who": "Haolin Chen et al.",
+     "title": "VerticalExploit: Will Agents Exploit to Finish the Job?",
+     "url": "https://arxiv.org/abs/2612.08340",
+     "date": "Dec 4, 2026 (arXiv; listed Dec 8)",
+     "flags": "free",
+     "note": "157 tasks, seven agent configurations, one attempt each"
+    },
+    {
+     "who": "Achu Menon, Rishi Jha, Ning Yang, David Lindner, MATS and Cornell",
+     "title": "More Than Just a Model: Evaluating the Effect of Agent Harnesses on Safety",
+     "url": "https://arxiv.org/abs/2612.09954",
+     "date": "Dec 6, 2026 (arXiv; listed Dec 8)",
+     "flags": "free"
+    },
+    {
+     "who": "AWS Machine Learning Blog",
+     "title": "Deploy AI agents with layered, policy-governed isolation using Strands Box on Amazon Bedrock AgentCore runtime",
+     "url": "https://aws.amazon.com/blogs/machine-learning/deploy-ai-agents-with-layered-policy-governed-isolation-using-strands-box-on-amazon-bedrock-agentcore-runtime/",
+     "date": "Dec 8, 2026",
+     "flags": "free, vendor guide"
+    }
+   ]
+  }
+ ],
+ "watch": [
+  {
+   "title": "Turn your vibe checks into evals",
+   "html": "In a <a href=\"https://www.youtube.com/watch?v=WyVzilBvNuw\">conference talk at Every</a>, Mike Taylor compares four AI-made slide decks and shows how human, model and code checks fit together. Watch 08:49–24:39, especially 16:01 on turning each correction into a check and 17:36 on a system learning the wrong lesson.",
+   "who": "Every",
+   "date": "Dec 8, 2026",
+   "flags": "video, about 25 min, conference talk",
+   "url": "https://www.youtube.com/watch?v=WyVzilBvNuw"
+  },
+  {
+   "title": "Ablate your Claude Code setup",
+   "html": "Cole Medin <a href=\"https://www.youtube.com/watch?v=-K91f75tYjU\">argues</a> that parts of a Claude Code setup become dead weight with each model generation, then audits a real one with the new harness-audit command (Edition 9). Watch 5:45–11:44; skip the sponsor segment at 4:40–5:45.",
+   "who": "Cole Medin",
+   "date": "Dec 7, 2026",
+   "flags": "video, about 12 min, sponsored by Sonar, promotes his own course",
+   "url": "https://www.youtube.com/watch?v=-K91f75tYjU"
+  },
+  {
+   "title": "Small document models on real pages",
+   "html": "Sam Witteveen <a href=\"https://www.youtube.com/watch?v=8YHbaulLXAM\">tests IBM’s Granite Docling V2</a> (2B and 500M) on 110 pages of his own. Watch 10:00–15:40 for the side-by-side demo, his benchmark and whether to switch.",
+   "who": "Sam Witteveen",
+   "date": "Dec 8, 2026",
+   "flags": "video, about 16 min",
+   "url": "https://www.youtube.com/watch?v=8YHbaulLXAM"
+  }
+ ],
+ "briefs": [
+  {
+   "title": "Anthropic bars using Claude to break cryptography",
+   "html": "Following last week’s statement with OpenAI, Anthropic <a href=\"https://claude.com/changelog/cyber-safeguards-cryptanalysis\">changed its Usage Policy</a> on Dec 8 to prohibit using Claude to develop new or improved ways to break widely used cryptography, with safeguards live on Opus 5.5, Fable 5.2 and Mythos 5.2 and expected to affect under 0.006% of Opus sessions. Adding encryption to apps and fixing bugs in cryptographic code remain allowed; Anthropic says some legitimate number theory and cryptography design may be blocked.",
+   "who": "Anthropic",
+   "date": "Dec 8, 2026",
+   "flags": "free",
+   "url": "https://claude.com/changelog/cyber-safeguards-cryptanalysis"
+  },
+  {
+   "title": "Hugging Face SSH host keys rotate today",
+   "html": "Hugging Face <a href=\"https://huggingface.co/blog/ssh-post-quantum\">is rotating the SSH host keys</a> for hf.co, Spaces and Jobs on Dec 9 at 09:00 UTC, adding a post-quantum key. CI that pulls over SSH will fail with a host key mismatch until the new known_hosts lines are added; don’t populate them with ssh-keyscan. HTTPS remotes are unaffected.",
+   "who": "Hugging Face",
+   "date": "Dec 8, 2026",
+   "flags": "free",
+   "url": "https://huggingface.co/blog/ssh-post-quantum"
+  },
+  {
+   "title": "Claude Code 2.1.340: accept-edits mode now asks before mv",
+   "html": "Claude Code <a href=\"https://code.claude.com/docs/en/changelog\">2.1.340</a> (Dec 8) makes accept-edits mode ask before every <code>mv</code>, so headless, background and scheduled runs in that mode need an allow rule such as <code>Bash(mv *)</code>. It also adds <code>lockedEffortLevel</code> for admins, and 2.1.339 warns that auto mode’s built-in safety check is ending for some connections.",
+   "who": "Anthropic",
+   "date": "Dec 7–8, 2026",
+   "flags": "free",
+   "url": "https://code.claude.com/docs/en/changelog"
+  },
+  {
+   "title": "Managed Agents can call MCP servers as themselves",
+   "html": "The Claude Platform <a href=\"https://platform.claude.com/docs/en/release-notes/overview\">launched workload authorization grants</a> in beta: a Claude Managed Agent can call an OAuth-protected MCP server under its own identity, with no stored secret. Centralized Management also left beta.",
+   "who": "Anthropic",
+   "date": "Dec 8, 2026",
+   "flags": "free, access by request",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview"
+  },
+  {
+   "title": "Agents that can only read, write a ledger and queue",
+   "html": "Databricks <a href=\"https://www.databricks.com/blog/sql-supply-chain-scanner-gets-sequel\">rebuilt its npm supply-chain scanner</a> to keep every package in tables and run a daily set of agent roles over them. The fences, it says, matter more than the prompts: a read-only SQL tool, writes only to its own schema, and no direct GitHub or Slack access, just an outbox that a relay drains every fifteen minutes.",
+   "who": "Databricks",
+   "date": "Dec 8, 2026",
+   "flags": "free, vendor engineering blog",
+   "url": "https://www.databricks.com/blog/sql-supply-chain-scanner-gets-sequel"
+  }
+ ],
+ "research": [
+  {
+   "title": "A randomized trial of coding agents for social scientists",
+   "html": "Anthropic and MIT <a href=\"https://www.anthropic.com/research/social-science-rct\">randomly gave 400 researchers</a> two months of Claude Code. Six months on, they had started 14% more empirical projects but had not submitted or posted more papers than the control group, and graded quality was the same. Early adopters (not randomized) did publish more.",
+   "who": "Anthropic",
+   "date": "Dec 7, 2026",
+   "flags": "free, company study",
+   "url": "https://www.anthropic.com/research/social-science-rct"
+  }
+ ],
+ "roster": [
+  {
+   "source": "Nate B Jones (AI News & Strategy Daily)",
+   "posts": 2,
+   "notes": "2027 predictions and a Short."
+  },
+  {
+   "source": "Cole Medin",
+   "posts": 1,
+   "notes": "Ablating a Claude Code setup (From the builders, sponsored)."
+  },
+  {
+   "source": "IndyDevDan",
+   "posts": 1,
+   "notes": "Local versus API token costs on a Mac Studio."
+  },
+  {
+   "source": "Sam Witteveen",
+   "posts": 1,
+   "notes": "Granite Docling V2 tested (From the builders)."
+  },
+  {
+   "source": "Lenny's Podcast",
+   "posts": 1,
+   "notes": "One Short."
+  },
+  {
+   "source": "Every (AI & I)",
+   "posts": 6,
+   "notes": "Vibe checks into evals (From the builders), a Runway talk and four Shorts."
+  },
+  {
+   "source": "Riley Brown",
+   "posts": 2,
+   "notes": "A Lovable-sponsored agents app and a video-model roundup."
+  },
+  {
+   "source": "Ray Amjad",
+   "posts": 0,
+   "notes": "Last video Nov 27."
+  },
+  {
+   "source": "Simon Willison",
+   "posts": 7,
+   "notes": "A Cohere Transcribe 2 live-transcription app built from his phone, and Datasette posts."
+  },
+  {
+   "source": "Latent Space",
+   "posts": 4,
+   "notes": "Web time-travel search for forecasting, an Apify podcast and AINews."
+  },
+  {
+   "source": "Hamel Husain",
+   "posts": 0,
+   "notes": "Last post Oct 20."
+  },
+  {
+   "source": "Eugene Yan",
+   "posts": 0,
+   "notes": "Last post Nov 22."
+  },
+  {
+   "source": "Chip Huyen",
+   "posts": 0,
+   "notes": "Blog last updated Jan 2025."
+  },
+  {
+   "source": "Martin Fowler",
+   "posts": 0,
+   "notes": "Last post Dec 5."
+  },
+  {
+   "source": "Jason Liu",
+   "posts": 0,
+   "notes": "Last post Jul 5."
+  },
+  {
+   "source": "Sebastian Raschka, Ahead of AI",
+   "posts": 0,
+   "notes": "Last post Dec 4."
+  },
+  {
+   "source": "Nathan Lambert, Interconnects",
+   "posts": 1,
+   "notes": "RSI's human factors (opinion)."
+  },
+  {
+   "source": "Jack Clark, Import AI",
+   "posts": 1,
+   "notes": "Issue 484: a semi-autonomous agent running a Hugging Face org, and a voice-cloning benchmark."
+  },
+  {
+   "source": "Ethan Mollick, One Useful Thing",
+   "posts": 0,
+   "notes": "Last post Nov 30."
+  },
+  {
+   "source": "Gergely Orosz, The Pragmatic Engineer",
+   "posts": 1,
+   "notes": "What a software factory is (partly paywalled)."
+  },
+  {
+   "source": "Lilian Weng",
+   "posts": 0,
+   "notes": "Last post Jul 4."
+  },
+  {
+   "source": "METR",
+   "posts": 0,
+   "notes": "Last note Dec 5."
+  },
+  {
+   "source": "Epoch AI",
+   "posts": 1,
+   "notes": "Learning from practice on EBR-bench (essay 02)."
+  },
+  {
+   "source": "Anthropic",
+   "posts": 2,
+   "notes": "Social-science trial (Research corner), a dwarf-planet guest post; cryptanalysis policy and Claude Code 2.1.339–2.1.340."
+  },
+  {
+   "source": "OpenAI",
+   "posts": 3,
+   "notes": "Coordinated response to the NemesIIS .NET vulnerability and customer stories."
+  },
+  {
+   "source": "Google DeepMind",
+   "posts": 1,
+   "notes": "Nano Banana 3."
+  }
+ ]
+}
