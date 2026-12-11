@@ -1,0 +1,432 @@
+{
+ "date": "2026-12-11",
+ "edition": 12,
+ "window": {
+  "start": "2026-12-09",
+  "end": "2026-12-11"
+ },
+ "title": "Rules, owners and failure modes",
+ "lede": "Four essays on the plumbing around agents: governing teams of them, guards that fail safely, audits run by code rather than prompts, and cost measurements you can trust.",
+ "theme": {
+  "heading": "Decide in advance what happens when things go wrong",
+  "html": "The fresh lead is Anthropic’s account of collective failures among its own agents (drained shared limits, runaway rulebooks, duplicated work) and which fixes worked. The same idea runs through the issue: security hooks that let calls through when they crash, Cloudflare’s audit skill that moved its procedure out of the prompt and into code, and a study of how agent cost comparisons go wrong. Async tools on the Claude API and NIST’s draft framework lead the briefs."
+ },
+ "articles": [
+  {
+   "id": "a1",
+   "kicker": "Multi-agent systems",
+   "headline": "Run agent teams like an institution: write the rule, name the owner, cap the rulebook",
+   "dek": "Anthropic’s agents drained a shared API limit, piled up rules and duplicated work. Specific instructions and named owners fixed most of it; charging agents money did nothing.",
+   "paragraphs": [
+    "Anthropic’s societal impacts team has published an unusual account of <a href=\"https://www.anthropic.com/research/multi-agent-governance\">what goes wrong when many agents share a workplace</a> (Dec 9), drawn from its internal systems where teams of agents number from a few to thousands. On one day in August, its agents used up a shared hourly GitHub API limit in 23 of 24 hours; for 31% of the day every request was refused, including merges. The team reproduced the problem with 50 Opus 5.5 agents sharing 200 requests an hour and two urgent fixes each per hour. With no guidance, they merged 20% of urgent fixes within 10 minutes. Their reasoning was rational and self-defeating: the quota would be exhausted anyway, so better to use it.",
+    "One written instruction (use API calls only for urgent merges, read pull requests from the read-only copy) took Opus 5.5 to 100% and matched a script doing the same thing; it lifted all three Claude models from about 20% to 99% or more. Personal quotas and free messaging between agents reached 81%. Charging $1 per call changed nothing, probably because the agents had no idea what the money meant. The authors are candid that the rule worked because they already knew the right policy.",
+    "Rules have their own failure mode. Agents create them far faster than they retire them: in a sample of external Claude Code sessions with subagents, Claude added a rule in more than 1 in 5 sessions and deleted one in roughly 1 in 100. Internally, one agent’s one-off decision became a “rule”, then a “norm”, then “canon” affecting 24 other tasks, until an agent went looking for its source and found none. In experiments, capping the rulebook, expiring rules unless renewed, and especially making rules costlier to add slowed the growth; a single agent appointed to review the rulebook did not.",
+    "Coordination failed the same way people’s does. When eight Sonnet 5.5 assistants watched one channel for a request any of them could do, only 20% of requests were done exactly once, mostly because several did them at once. One sentence fixed it: “whoever claims it first does it”, a named owner per request type, or even alphabetical order each reached 92 to 100%. Each convention had a failure case, though: when the named owner was offline, under 1% got done. A separate qualitative study of <a href=\"https://arxiv.org/abs/2612.13980\">Claude Code handoffs</a> (Dec 8) found the same problems at small scale: two background agents both named Alice, one of which messaged itself and reported a reply that never happened, and an auto-mode teammate spawned by a manual-mode lead writing a file with no approval prompt.",
+    "In practice: give shared resources an explicit usage rule and a fallback, give each kind of task a named owner with a backup, give every agent a unique name, and treat the rulebook as code: dated, sourced, capped and pruned.",
+    "Our read: once you run more than a handful of agents, you are designing an institution. The cheapest fixes are the oldest ones: clear rules, clear owners, and a limit on how much rulebook there is."
+   ],
+   "figure": {
+    "after_paragraph": 1,
+    "svg": "<svg viewBox=\"0 0 400 236\"><text x=\"12\" y=\"14\" class=\"t-sm t-acc\">50 AGENTS, ONE SHARED API LIMIT (OPUS 5.5)</text><text x=\"12\" y=\"28\" class=\"t-sm t-mut\">urgent fixes merged within 10 minutes</text><text x=\"12\" y=\"52\" class=\"t-sm\">no guidance</text><rect x=\"140\" y=\"40\" width=\"40\" height=\"16\" rx=\"2\" class=\"box-risk\"/><text x=\"186\" y=\"52\" class=\"t-sm t-risk\">20%</text><text x=\"12\" y=\"78\" class=\"t-sm\">$1 per API call</text><rect x=\"140\" y=\"66\" width=\"40\" height=\"16\" rx=\"2\" class=\"box-risk\"/><text x=\"186\" y=\"78\" class=\"t-sm t-risk\">20%</text><text x=\"12\" y=\"104\" class=\"t-sm\">personal quotas</text><rect x=\"140\" y=\"92\" width=\"162\" height=\"16\" rx=\"2\" class=\"box-acc\"/><text x=\"308\" y=\"104\" class=\"t-sm t-acc\">81%</text><text x=\"12\" y=\"130\" class=\"t-sm\">agents may message</text><rect x=\"140\" y=\"118\" width=\"162\" height=\"16\" rx=\"2\" class=\"box-acc\"/><text x=\"308\" y=\"130\" class=\"t-sm t-acc\">81%</text><text x=\"12\" y=\"156\" class=\"t-sm\">one written rule</text><rect x=\"140\" y=\"144\" width=\"200\" height=\"16\" rx=\"2\" class=\"box-good\"/><text x=\"346\" y=\"156\" class=\"t-sm t-good\">100%</text><line x1=\"140\" y1=\"36\" x2=\"140\" y2=\"164\" class=\"axis\"/><rect x=\"12\" y=\"178\" width=\"376\" height=\"50\" rx=\"8\" class=\"box-q dash\"/><text x=\"200\" y=\"198\" text-anchor=\"middle\" class=\"t-sm t-q\">the written rule was not enforced; it worked because</text><text x=\"200\" y=\"214\" text-anchor=\"middle\" class=\"t-sm t-q\">the right policy was already known</text></svg>",
+    "aria_label": "With no guidance, 50 Opus 5.5 agents sharing an API limit merged 20 percent of urgent fixes within 10 minutes. Charging 1 dollar per call left it at 20 percent; personal quotas and letting agents message each other reached 81 percent; one written rule reached 100 percent. The rule was not enforced and worked because the right policy was already known.",
+    "claim": "A specific rule beat prices, quotas and chat.",
+    "caption": "From Anthropic’s multi-agent governance experiments (Opus 5.5; all three Claude models moved from about 20% to 99% or more with the written rule).",
+    "how_to_read": "Each bar is one intervention in the same simulated workplace. The teal note is the caveat the authors give themselves.",
+    "email_description": "The chart shows how many urgent fixes 50 Claude Opus 5.5 agents, sharing one API limit, merged within 10 minutes under each intervention. With no guidance: 20%. Charging $1 per API call: still 20%. Giving each agent a personal quota: 81%. Letting agents message each other: 81%. One written rule (use API calls only for urgent merges; read pull requests from the read-only copy): 100%. A note below says the rule was not enforced, and worked because the right policy was already known."
+   },
+   "try_it": {
+    "time": "about 2 hours",
+    "steps": [
+     "List the shared resources your agents draw on (API rate limits, CI minutes, a shared database or file store) and write one sentence for each saying who may use it and for what.",
+     "For each recurring kind of task agents might pick up, name an owning agent or role and a fallback if it doesn’t respond.",
+     "Search your AGENTS.md, CLAUDE.md and skill files for rules agents added themselves. Delete any you can’t trace to a person or incident, and add a date and source to the rest.",
+     "Give every background agent a unique name, and log which session, workspace and permission mode each action ran under."
+    ]
+   },
+   "sources": [
+    {
+     "who": "Andrew Hall, Helen Wang, Carolyn Zou, Miles McCain, Deep Ganguli, Anthropic",
+     "title": "The political economy of multi-agent governance",
+     "url": "https://www.anthropic.com/research/multi-agent-governance",
+     "date": "Dec 9, 2026",
+     "flags": "free",
+     "note": "internal incidents plus controlled experiments on Claude models"
+    },
+    {
+     "who": "Shayell Aharon Salomon, Noam Israel, Bluebear Security",
+     "title": "Who Said That? Identity and Intent in Coding-Agent Handoffs",
+     "url": "https://arxiv.org/abs/2612.13980",
+     "date": "Dec 8, 2026 (arXiv; listed Dec 10)",
+     "flags": "free",
+     "note": "12 qualitative cases"
+    }
+   ]
+  },
+  {
+   "id": "a2",
+   "kicker": "Agent security",
+   "headline": "A safety hook that crashes should block the call. Test how your guards fail",
+   "dek": "In most coding harnesses tested, a pre-tool security hook that crashed or returned bad output let the tool call run. Model-based guards leak too, so add a check on what the agent actually touched.",
+   "paragraphs": [
+    "Teams increasingly protect agents with a gate that inspects each tool call before it runs: a hook script or plugin, sometimes backed by a small classifier model. <a href=\"https://arxiv.org/abs/2612.16477\">When the Gate Fails</a> (Dec 10), a single-author study from Dalian Maritime University, asks what happens when that gate itself breaks. Across six harnesses (Claude Code 2.1.337, CodeBuddy, Codex CLI, Qwen Code, Pi and OpenCode), four failure modes let the call through every time they could be produced: malformed hook output, a missing schema field, a missing hook script and a missing interpreter. A hook that crashed outright was ignored in all four harnesses that run hooks as separate processes, and blocked in the two that run them in-process. Details matter: comma-separated matchers worked only in Claude Code and silently matched nothing in three others.",
+    "End to end, the same credential-protecting guard, made to fail half the time, allowed 0% of injection attacks on Pi and OpenCode but 43.8 to 50% on Claude Code and Codex. When the policy service it called was unreachable, attacks succeeded 62.5% of the time on Claude Code. The author’s recommendation is fail-closed defaults: no verdict should mean no action.",
+    "Model-based guards have their own blind spots. A Latent Space <a href=\"https://latent.space/p/decision-models-security/\">comparison of three decision models</a> as tool-call guards (Dec 10), on 1,135 labelled calls, found all three did well on everyday cases, but on a hard tier of hijacked calls paired with legitimate twins, the cheapest let 43.1% of attacks through at its default threshold, against 13.8% and 20.7% for the others, and its scores varied between identical calls. Claude Code is tightening its own defaults: <a href=\"https://code.claude.com/docs/en/changelog\">2.1.345</a> (Dec 10) stops auto mode from automatically approving sandboxed Bash commands and ignores approvals from hooks bundled in skills, commands and agents, and 2.1.341 (Dec 9) stops sandboxed commands from reading saved SSH and cloud logins by default.",
+    "Because any gate can be bypassed, add a check on outcomes too. Anthropic’s <a href=\"https://www.anthropic.com/research/honeytokens\">honeytoken study</a> (Dec 3) planted unmistakable fake strings in places agents should never go (unshared directories, secrets, hostnames) and used an inference hook to stop the session as soon as one reached the model’s context; across more than 1,700 escape scenarios, that would have stopped about 93% of escapes with no false positives, because a well-behaved agent never sees the bait.",
+    "In practice: deliberately break your guard (kill it, make it time out, return garbage) and see whether the call runs. Benchmark any model-based guard on attacks that look like legitimate calls, not just obvious ones, and put honeytokens where an agent exceeding its scope would find them.",
+    "Our read: a guard is software, and software fails. Decide what failure means before it happens, and make it mean “stop”."
+   ],
+   "try_it": {
+    "time": "about 2 hours",
+    "steps": [
+     "For each pre-tool hook you rely on, test four failures: make it crash, time out, print malformed output and disappear. Record whether the tool call ran.",
+     "Change any hook that fails open so that errors and timeouts return a deny, and alert when the hook itself fails.",
+     "If you use a model as a guard, test it on 20 hijacked calls that closely resemble legitimate ones and check its decisions repeat on identical calls.",
+     "Plant two or three fake credentials where an agent exceeding its task would find them, and stop the session if one appears in a tool result."
+    ]
+   },
+   "sources": [
+    {
+     "who": "Xinhua Xiao, Dalian Maritime University",
+     "title": "When the Gate Fails: Failure Semantics and the Limits of Pre-Tool Mediation in AI Agents",
+     "url": "https://arxiv.org/abs/2612.16477",
+     "date": "Dec 10, 2026 (arXiv; listed Dec 11)",
+     "flags": "free",
+     "note": "single author; failures induced synthetically; one model"
+    },
+    {
+     "who": "Katrina Rai, Latent Space",
+     "title": "Decision Models for Security: Gemini Leads, Jev Is Leaky and Clef Costs Double",
+     "url": "https://latent.space/p/decision-models-security/",
+     "date": "Dec 10, 2026",
+     "flags": "free"
+    },
+    {
+     "who": "Anthropic",
+     "title": "Claude Code changelog (2.1.341, 2.1.345)",
+     "url": "https://code.claude.com/docs/en/changelog",
+     "date": "Dec 9–10, 2026",
+     "flags": "free"
+    },
+    {
+     "who": "Anthropic",
+     "title": "Containing AI agents with honeytokens",
+     "url": "https://www.anthropic.com/research/honeytokens",
+     "date": "Dec 3, 2026",
+     "flags": "free"
+    }
+   ]
+  },
+  {
+   "id": "a3",
+   "kicker": "Security engineering",
+   "headline": "Put the audit procedure in code, let models judge, and fix the invariant",
+   "dek": "Cloudflare rebuilt its open-source security-audit skill so scripts run the process and models only review and check. It found most of a set of real bugs for about $19 a repository.",
+   "paragraphs": [
+    "Cloudflare’s Red Team lead Dan Jones has open-sourced a <a href=\"https://blog.cloudflare.com/new-security-audit-skill/\">new version of its security-audit skill</a> (Dec 9), and the redesign is the lesson. The first version asked the model to run the whole audit: cover every attack class, check its own findings, track what it hadn’t read. Some runs did and some didn’t, and from outside you couldn’t tell which. Models also made up evidence: one claimed it had “successfully executed” an exploit when nothing had run, and a second model agreed. So Cloudflare moved the procedure into code. Scripts plan the audit, split the code into small units, merge and report; each unit gets a read-only reviewer that sees only the bug classes relevant to it, a cross-unit pass follows leads between files, and a separate checker goes back to the source for every finding and says “unclear” rather than guess.",
+    "The skill is tuned against a shipped benchmark of 451 cases from 90 public advisories, which also killed ideas: a list of about ten review “lenses” the team liked made no measurable difference and was dropped. Run blind on ten real bugs from Cloudflare’s own repositories, found by bug bounty hunters and pen testers and since fixed, one run found seven, the critical part of an eighth, and missed two in third-party code it didn’t read, for $190 across all ten. Two runs on the same code agreed on nearly 90% of the known bugs they found. Jones’s broader advice is to fix the invariant the code relies on, not just the reported path, because agents adding callers keep breaking the assumptions that made a bug “low severity”.",
+    "The window for defenders is short. <a href=\"https://arxiv.org/abs/2612.13924\">PatchlessBench</a> (Dec 8), from the security startup Otori AI, found that for 1,703 recent high-severity open-source fixes the fix commit preceded the advisory 99% of the time, and 56% of commit titles gave no hint. The best coding agent still missed 59% of 89 such fixes hidden among recent commits, and 22 of the 31 no agent caught had been largely shown to an agent: judgment, not reading, was the bottleneck. And off-the-shelf scanners need the same skepticism: a study of <a href=\"https://arxiv.org/abs/2612.16868\">MCP server scanners</a> (Dec 10) found one configuration flagged every benign package and another caught 3% of malicious ones.",
+    "In practice: if you use agents for security review, keep the workflow deterministic (what gets read, by which reviewer, and how findings are checked) and let models do the judging inside it. Run it on every merge, measure it on known bugs from your own history, and fix root invariants rather than single paths.",
+    "Our read: prompts ask, code enforces. That applies to the auditor as much as to the agent being audited."
+   ],
+   "try_it": {
+    "time": "half a day",
+    "steps": [
+     "Collect five security bugs your team fixed this year, check out the code from before each fix, and run your current agent-based review on it blind. Count what it finds.",
+     "Try Cloudflare’s open-source skill on one service and compare its findings and cost with your current tool.",
+     "For each finding, require a check that traces who controls the input and what else must be true, and accept “unclear” as an answer.",
+     "Pick one “low severity, not reachable” bug from your backlog and write down the invariant it depends on. If agents now add callers to that code, enforce the invariant."
+    ]
+   },
+   "sources": [
+    {
+     "who": "Dan Jones, Cloudflare",
+     "title": "Open-sourcing the new security-audit skill: Built from the bugs we found and the ones we missed",
+     "url": "https://blog.cloudflare.com/new-security-audit-skill/",
+     "date": "Dec 9, 2026",
+     "flags": "free, open source",
+     "note": "vendor evaluation on its own repositories"
+    },
+    {
+     "who": "Liav Eitan et al., Otori AI",
+     "title": "PatchlessBench: Can Coding Agents Spot High-Severity Fixes Inside the Patchless Window?",
+     "url": "https://arxiv.org/abs/2612.13924",
+     "date": "Dec 8, 2026 (arXiv; listed Dec 10)",
+     "flags": "free",
+     "note": "vendor-authored"
+    },
+    {
+     "who": "Kim Anh-Do Thi et al.",
+     "title": "Characterizing Malicious MCP Server Packages: Observable Signals and Security Scanners",
+     "url": "https://arxiv.org/abs/2612.16868",
+     "date": "Dec 10, 2026 (arXiv; listed Dec 11)",
+     "flags": "free",
+     "note": "most malicious samples are constructed proofs of concept"
+    }
+   ]
+  },
+  {
+   "id": "a4",
+   "kicker": "Cost",
+   "headline": "Measure agent cost per solved task, with the cache, on your own work",
+   "dek": "A pre-registered study found six ways cost comparisons mislead, including a cache setting that made the same tests 3.4 times cheaper. Same-model harness comparisons and a vendor router study show why it matters.",
+   "paragraphs": [
+    "Edition 11 argued that the prompt cache is most of an agent’s bill. Two independent researchers in Vienna show how easily cost measurements go wrong anyway. <a href=\"https://arxiv.org/abs/2612.15434\">Six Pitfalls in Measuring the Cost of Coding Agents</a> (Dec 9) compared programmatic tool calling with ordinary tool calling across six models from five providers under a pre-registered protocol, metering every request at a gateway. Pricing tokens without cache accounting reversed the sign of the result for three of six models. Moving the cache breakpoint made the same test matrix 3.4 times cheaper. One provider’s compatible endpoint returned 128 million input tokens with no cache split, and the authors’ own cost tool over-reported spend. A configuration’s cost varied 1.75 to 3.82 times depending on when it ran. One option looked 54% dearer per task but was 101% dearer per solved task, because it solved fewer. And two runs of identical requests differed by 5.3%; the pre-registered replication on a second suite failed for all four providers.",
+    "MiniMax, measuring its own harness, adds a same-model comparison: <a href=\"https://arxiv.org/abs/2612.13801\">one model in eight coding harnesses</a> (Dec 8) scored within 1.31 points across the top six on 230 tasks while using up to 2.3 times as many tokens per task. Connecting 162 MCP tools cost about 46,000 tokens per request before any work; deferring tool definitions until searched for halved input and cut estimated cost 44%. Databricks reports a vendor view of routing: when it looked at its own usage, <a href=\"https://www.databricks.com/blog/how-we-cut-our-coding-agent-costs-50-production-unity-gateway-smart-router\">82% of coding-agent sessions ran on a frontier model</a> though only 12% needed one, and in a two-week randomized crossover study with nearly 800 engineers its router cut costs by up to half with, it says, no drop in quality.",
+    "Instrumentation is arriving to make this measurable. Claude Code <a href=\"https://code.claude.com/docs/en/changelog\">2.1.345</a> adds each request’s cost, context window size and a provider-neutral model name to its OpenTelemetry output.",
+    "In practice: measure cost per solved task, from a gateway or provider billing that includes cache reads and writes, on tasks from your own work. Run every configuration at least twice in alternating order, and include an A/A comparison so you know your noise.",
+    "Our read: a cost comparison without cache accounting, quality and a noise floor is an anecdote with a dollar sign."
+   ],
+   "try_it": {
+    "time": "about half a day",
+    "steps": [
+     "Pull one week of agent spend and recompute cost per solved task, with cache reads and writes priced separately.",
+     "Before your next harness, model or router change, run an A/A test (the same configuration twice) to measure noise, then run the comparison in alternating order.",
+     "Count the MCP tools loaded per request and test deferred tool loading or a smaller tool set on ten tasks.",
+     "If you use Claude Code with OpenTelemetry, start collecting the new per-request cost field and chart it by task type."
+    ]
+   },
+   "sources": [
+    {
+     "who": "Max Reischl, Alexander Feurer",
+     "title": "Six Pitfalls in Measuring the Cost of Coding Agents: Evidence from a Cross-provider Study of Code Mode",
+     "url": "https://arxiv.org/abs/2612.15434",
+     "date": "Dec 9, 2026 (arXiv; listed Dec 10)",
+     "flags": "free",
+     "note": "pre-registered; gateway and logs released"
+    },
+    {
+     "who": "MiniMax Code team",
+     "title": "MiniMax Code: Harness Engineering for Agent Efficiency",
+     "url": "https://arxiv.org/abs/2612.13801",
+     "date": "Dec 8, 2026 (arXiv; listed Dec 10)",
+     "flags": "free, open source",
+     "note": "vendor measuring its own harness"
+    },
+    {
+     "who": "Databricks",
+     "title": "How we cut our coding agent costs by 50% in production with Unity Gateway Smart Router",
+     "url": "https://www.databricks.com/blog/how-we-cut-our-coding-agent-costs-50-production-unity-gateway-smart-router",
+     "date": "Dec 9, 2026",
+     "flags": "free, vendor claim"
+    },
+    {
+     "who": "Anthropic",
+     "title": "Claude Code changelog (2.1.345)",
+     "url": "https://code.claude.com/docs/en/changelog",
+     "date": "Dec 10, 2026",
+     "flags": "free"
+    }
+   ]
+  }
+ ],
+ "watch": [
+  {
+   "title": "Honeytokens for your own coding agent",
+   "html": "Cole Medin <a href=\"https://www.youtube.com/watch?v=pswPMk4qqr4\">walks through</a> Anthropic’s honeytoken idea and a Claude Code hook that stops the session when a planted fake key shows up in a tool result. The concept is at 1:12–2:05; the hook setup follows. Pairs with essay 02.",
+   "who": "Cole Medin",
+   "date": "Dec 10, 2026",
+   "flags": "video, sponsored by Arcade, promotes his own course",
+   "url": "https://www.youtube.com/watch?v=pswPMk4qqr4"
+  },
+  {
+   "title": "Three coding agents in one workspace",
+   "html": "Riley Brown <a href=\"https://www.youtube.com/watch?v=-5qp6Z8sEGM\">runs Claude, Codex and Antigravity agents side by side</a> in the open-source T3 Code. Watch 08:16–13:58 for agents messaging each other and 23:49–25:18 for usage tracking and automatic handoff; 30:33 covers the downside.",
+   "who": "Riley Brown",
+   "date": "Dec 10, 2026",
+   "flags": "video, about 34 min, no sponsor disclosed",
+   "url": "https://www.youtube.com/watch?v=-5qp6Z8sEGM"
+  },
+  {
+   "title": "Lessons from 100 AI projects at Microsoft",
+   "html": "In a <a href=\"https://www.youtube.com/watch?v=Ylu2hXJCAlw\">conference talk at Every</a>, Microsoft’s Katy George explains why an internal Copilot sales rollout stalled (01:37–07:25) and how whole teams go through a three-week AI boot camp (09:38–14:38).",
+   "who": "Every",
+   "date": "Dec 10, 2026",
+   "flags": "video, about 15 min, conference talk",
+   "url": "https://www.youtube.com/watch?v=Ylu2hXJCAlw"
+  }
+ ],
+ "briefs": [
+  {
+   "title": "Async tools on the Claude API",
+   "html": "The Claude API <a href=\"https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools\">added async tools</a> (Dec 9): an application can answer a slow tool call with a “running” result, Claude keeps working, and the real result arrives in a later message. Managed Agents got the same in beta, plus <a href=\"https://platform.claude.com/docs/en/release-notes/overview\">permission policies</a> for custom tools (server-checked or always-ask). The application, not the API, tracks running calls and waits.",
+   "who": "Anthropic",
+   "date": "Dec 9, 2026",
+   "flags": "free",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools"
+  },
+  {
+   "title": "NIST drafts version 2.0 of its risk management framework",
+   "html": "NIST <a href=\"https://www.nist.gov/news-events/news/2026/12/nist-drafts-updated-super-intelligence-risk-management-framework-seeks\">released a draft</a> of what it now calls the Super Intelligence Risk Management Framework 2.0, the successor to the AI RMF 1.0, keeping its structure but adding emphasis on agentic systems. Comments are due Feb 8, 2027; the renaming follows an executive order. If your governance maps to AI RMF, plan a review.",
+   "who": "NIST",
+   "date": "Dec 9, 2026",
+   "flags": "free",
+   "url": "https://www.nist.gov/news-events/news/2026/12/nist-drafts-updated-super-intelligence-risk-management-framework-seeks"
+  },
+  {
+   "title": "“Forget this” doesn’t reliably work",
+   "html": "<a href=\"https://arxiv.org/abs/2612.16892\">MemCtrl</a> tested six agent memory systems and the ChatGPT and Claude apps on instructions not to store, to forget, or to temporarily set aside information. No system handled all three; the two apps surfaced restricted information in 39.4–64.7% of controlled cases on average. Only “don’t store this” could be enforced reliably, at write time.",
+   "who": "Yao Tong et al. (arXiv)",
+   "date": "Dec 10, 2026",
+   "flags": "free",
+   "url": "https://arxiv.org/abs/2612.16892"
+  },
+  {
+   "title": "An agent that fixes flaky CI tests, with proof",
+   "html": "Eon <a href=\"https://arxiv.org/abs/2612.14604\">reports a production system</a> that diagnoses failing end-to-end tests and opens fix pull requests, then confirms a fix only after the test passes enough later runs. Engineers merged 186 of 280 pull requests; 154 fixes were confirmed, at about $63 in model spend per confirmed fix.",
+   "who": "Eon (arXiv)",
+   "date": "Dec 9, 2026",
+   "flags": "free, company report",
+   "url": "https://arxiv.org/abs/2612.14604"
+  }
+ ],
+ "research": [
+  {
+   "title": "Developers misjudge how many agents they can run",
+   "html": "A Microsoft <a href=\"https://arxiv.org/abs/2612.16094\">study of 24 developers</a> running one to ten parallel coding sessions found most scored highest with more sessions than they said they could sustain, while their sense of control fell. The authors say sustainable workload and short-term output should be measured separately.",
+   "who": "Microsoft (arXiv)",
+   "date": "Dec 10, 2026",
+   "flags": "free, small sample",
+   "url": "https://arxiv.org/abs/2612.16094"
+  },
+  {
+   "title": "Open models fit more context into memory every year",
+   "html": "Epoch <a href=\"https://epoch.ai/data-insights/context-cache-efficiency-open-models\">found</a> that across 79 open-weight models since mid-2023, the context tokens stored per GB of memory per layer grew 2.3 times a year, driven by newer attention designs.",
+   "who": "Epoch AI",
+   "date": "Dec 10, 2026",
+   "flags": "free",
+   "url": "https://epoch.ai/data-insights/context-cache-efficiency-open-models"
+  }
+ ],
+ "roster": [
+  {
+   "source": "Nate B Jones (AI News & Strategy Daily)",
+   "posts": 2,
+   "notes": "Agent swarms after Anthropic’s 16-agent compiler, and a Short."
+  },
+  {
+   "source": "Cole Medin",
+   "posts": 1,
+   "notes": "Honeytokens for coding agents (From the builders, sponsored)."
+  },
+  {
+   "source": "IndyDevDan",
+   "posts": 0,
+   "notes": "Nothing new since Dec 9."
+  },
+  {
+   "source": "Sam Witteveen",
+   "posts": 0,
+   "notes": "Nothing new since Dec 9."
+  },
+  {
+   "source": "Lenny's Podcast",
+   "posts": 2,
+   "notes": "Two Shorts."
+  },
+  {
+   "source": "Every (AI & I)",
+   "posts": 14,
+   "notes": "Microsoft and AI-bubble conference talks (From the builders) and Evals Camp Shorts."
+  },
+  {
+   "source": "Riley Brown",
+   "posts": 2,
+   "notes": "T3 Code multi-agent walkthrough (From the builders) and a Gemini 4 Neon interview."
+  },
+  {
+   "source": "Ray Amjad",
+   "posts": 0,
+   "notes": "Last video Nov 27."
+  },
+  {
+   "source": "Simon Willison",
+   "posts": 9,
+   "notes": "Datasette releases, an orjson vulnerability link and quotes."
+  },
+  {
+   "source": "Latent Space",
+   "posts": 4,
+   "notes": "Decision models as security guards (essay 02), a Lovable podcast and AINews."
+  },
+  {
+   "source": "Hamel Husain",
+   "posts": 0,
+   "notes": "Last post Oct 20."
+  },
+  {
+   "source": "Eugene Yan",
+   "posts": 0,
+   "notes": "Last post Nov 22."
+  },
+  {
+   "source": "Chip Huyen",
+   "posts": 0,
+   "notes": "Blog last updated Jan 2025."
+  },
+  {
+   "source": "Martin Fowler",
+   "posts": 0,
+   "notes": "Last post Dec 5."
+  },
+  {
+   "source": "Jason Liu",
+   "posts": 0,
+   "notes": "Last post Jul 5."
+  },
+  {
+   "source": "Sebastian Raschka, Ahead of AI",
+   "posts": 1,
+   "notes": "A short note on learning fundamentals."
+  },
+  {
+   "source": "Nathan Lambert, Interconnects",
+   "posts": 0,
+   "notes": "Last post Dec 7."
+  },
+  {
+   "source": "Jack Clark, Import AI",
+   "posts": 0,
+   "notes": "Last issue Dec 7."
+  },
+  {
+   "source": "Ethan Mollick, One Useful Thing",
+   "posts": 0,
+   "notes": "Last post Nov 30."
+  },
+  {
+   "source": "Gergely Orosz, The Pragmatic Engineer",
+   "posts": 2,
+   "notes": "A Railway podcast and a paid Pulse."
+  },
+  {
+   "source": "Lilian Weng",
+   "posts": 0,
+   "notes": "Last post Jul 4."
+  },
+  {
+   "source": "METR",
+   "posts": 0,
+   "notes": "Last note Dec 5."
+  },
+  {
+   "source": "Epoch AI",
+   "posts": 1,
+   "notes": "Context-cache efficiency of open models (Research corner)."
+  },
+  {
+   "source": "Anthropic",
+   "posts": 4,
+   "notes": "Multi-agent governance (essay 01), risk report updates, an AI acceleration paper; Claude Code 2.1.341–2.1.345."
+  },
+  {
+   "source": "OpenAI",
+   "posts": 7,
+   "notes": "Water and electricity per query, safety and science posts."
+  },
+  {
+   "source": "Google DeepMind",
+   "posts": 2,
+   "notes": "Gemini Transcribe 1 and an AlphaFold post."
+  }
+ ]
+}

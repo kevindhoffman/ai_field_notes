@@ -1,0 +1,416 @@
+{
+ "candidates": [
+  {
+   "title": "Claude Code 2.1.345",
+   "author": "Anthropic",
+   "organization": "Anthropic",
+   "url": "https://code.claude.com/docs/en/changelog",
+   "pub_date": "2026-12-10 (version heading 'December 10, 2026'; page dateModified 2026-12-10T22:12:15Z)",
+   "event_date": "2026-12-10",
+   "paywall": "free",
+   "kind": "changelog",
+   "what_changed": "Large release: resumable workflows, cryptanalysis-triggered model downgrade, auto-mode hardening (sandboxed Bash no longer auto-approved; skill/command/agent hook approvals ignored), plan-mode now model-decided, hooks receive model/context window, OpenTelemetry cost and canonical_model, 52 bug fixes incl. subagents in scheduled tasks doing the whole task.",
+   "mechanism": "Release notes by version on the official changelog (generated from CHANGELOG.md).",
+   "evidence_quality": "Primary vendor changelog; exact text confirmed on page.",
+   "independent_confirmation": "none needed (primary)",
+   "relevance": "High: auto-mode/permission semantics change for anyone relying on sandbox.autoAllowBashIfSandboxed; observability (OTel cost per request, canonical_model) and hook inputs are directly usable; safety-driven model switching affects cost/behaviour.",
+   "overlap_with_prior": "Changelog URL used in Eds 9-11 but 2.1.345 is a new version (Ed 11 covered 2.1.339/2.1.340). Cryptanalysis switching follows Ed 11 brief on Anthropic cryptanalysis usage policy.",
+   "summary": "Added: resume failed/stopped workflows with 'p' in /workflows (agents that finished don't re-run); Shift-click selection in fullscreen; fast-mode notice that it draws from usage credits; automatic model switching when safeguards flag a message as cryptanalysis: Fable 5.2 -> Fable 5.1, Opus 5.5 -> Opus 5; Workforce Identity (Vertex AI) and Microsoft Entra ID (Foundry) sign-in in /login for orgs managed in Enterprise Admin Console (admins must register redirect ending /gateway-sign-in/callback); managed setting permissions.webFetchAllowRulesSkipAsk; managed setting sandbox.allowManagedExcludedCommandsOnly; model and context_window.context_window_size now passed to tool, permission and Stop hooks; OpenTelemetry: canonical_model (same name across providers), per-request cost and context window size, event for plugins that fail to load; Bedrock/Vertex warnings on region/model mismatch or partial [1m] settings; self-hosted runner startup timing metrics and metrics on tool calls a failing PreToolUse hook didn't check; VS Code tools to see recent terminal commands with output and list open tabs (permission rules can ask/disable); web: message box in a running subagent's panel; 'Retry on any runner'; Remote Control fast-mode switch. Changed: plan mode - Claude decides whether to use Explore and Plan agents and suggests plan mode only when approach is unclear; after Claude asks a question, other planned actions in the same reply no longer run; auto memory can again act on remembered go-aheads ('always push after you commit'); /release-notes renamed /changelog; auto mode ignores approvals from hooks of skills, commands and agents (settings/plugin hooks can still approve); auto mode checks sandboxed Bash like any other command - sandbox.autoAllowBashIfSandboxed no longer approves them and an ask rule on all Bash asks for them; breaking (since 2.1.283): invalid managed sandbox settings no longer ignored - can restrict commands or stop startup (claude doctor lists them); several breaking self-hosted runner changes (git wrapper, --base-dir, --hooks-dir 60s, system-prompt flags append, GIT_SSL_CAINFO); Claude Tag in Slack GA on Team and Enterprise. Improved: prompt appears up to 2 s sooner; subagent status lines use far fewer tokens behind ANTHROPIC_BASE_URL proxy; /autocompact size persists across cloud sessions. 52 fixes incl.: npm install on Node 18/20 installing 2.1.197 from June; stuck 'Prompt is too long' when MCP tools too large (#102389); MCP servers skipped up to 15 min after settings correction; killing unrelated process when stopping local MCP server; subagents in a scheduled task getting the whole task and sometimes doing all of it (#115578); rewind overwriting user changes after refused edit; images/documents silently removed when API refuses one; background hooks failing silently (async hook exit 2 now reaches Claude); parallel subagents' Bash waiting minutes where git status is slow; high memory per prompt editing very large files; CLAUDE_CODE_SUBPROCESS_ENV_SCRUB on Linux stopping ~/.profile; OTel active time counting sleep (#109242); VS Code double-Enter approving a permission request."
+  },
+  {
+   "title": "Claude Code 2.1.341",
+   "author": "Anthropic",
+   "organization": "Anthropic",
+   "url": "https://code.claude.com/docs/en/changelog",
+   "pub_date": "2026-12-09 (version heading 'December 9, 2026')",
+   "event_date": "2026-12-09",
+   "paywall": "free",
+   "kind": "changelog",
+   "what_changed": "Sandboxed commands no longer read saved SSH/cloud logins by default; customHeadersHelper for short-lived gateway tokens; claude -p refuses to continue another account's session; compaction writes summary directly; subagents auto-resume after cloud restart.",
+   "mechanism": "Official changelog.",
+   "evidence_quality": "Primary; confirmed on page.",
+   "independent_confirmation": "none needed",
+   "relevance": "High for security: credential reads blocked in sandbox by default (allow via sandbox.filesystem.allowRead or sandbox.credentials.preset 'none'); gateway users get token-refresh header helper.",
+   "overlap_with_prior": "Not covered in Ed 11 (which covered up to 2.1.340).",
+   "summary": "Added: customHeadersHelper setting (command that adds HTTP headers to model requests, for gateways needing short-lived tokens); self-hosted runner --health-host 127.0.0.1, /readyz, metrics for refused model requests; web: automatic resume of subagents after cloud session restart; Remote Control 'Compare against' branch; Claude Tag read-only level for github.com repos. Changed: sandboxed commands no longer read saved SSH, cloud and similar logins by default - allow one with sandbox.filesystem.allowRead or all with sandbox.credentials.preset 'none'; Desktop hiding of saved logins paused except telemetry-off/third-party providers; demo mode (IS_DEMO) and background sessions ask for folder trust; Claude asks before using a worktree of an untrusted other repo (e.g. submodule); claude -p stops before continuing another account's or API key's session (rolling out; --allow-account-switch or CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1); auto mode tells Claude to stop only programs it started; org-limited claude.ai connector tools without own setting ask before every use; MCP sign-in port via --callback-port; key hints lower case (scripts matching old text must update); Windows: Bash refuses most commands whose backslashes a PreToolUse hook doubled (remove such hooks - not needed since 2.1.340 and can make rm delete wrong files); Windows Bash asks before writing/moving/deleting .lnk and system files. Improved: /compact, auto-compact and /rewind write summary directly without a draft; agents view keeps finished agents ready up to 4 h instead of 1; typing while 'Yes' selected on plan approval sends feedback; cloud sessions can tell when network settings blocked a site so less likely to try other sites; org disabling auto mode applies to running sessions. 56 fixes incl.: sessions starting in auto mode when defaultMode 'default' at top level; plugins/skills not syncing with DISABLE_TELEMETRY/DO_NOT_TRACK; 'Autocompact is thrashing'; scheduled tasks running in several sessions at once; memory growing by 1 GB+ editing large files many times; pkill on macOS ending other desktop sessions; doctor/update hanging up to 10 min; failed Xcode/Swift/Gradle test runs not marked failed when piped; Claude Code undoing another program's settings.json edit; Vertex refusals since 2.1.340 (CLAUDE_CODE_GOOGLE_CREDENTIAL_HOSTS); /code-review not following REVIEW.md in cloud."
+  },
+  {
+   "title": "Async tools on the Messages API (and beta in Claude Managed Agents)",
+   "author": "Anthropic",
+   "organization": "Anthropic",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools",
+   "pub_date": "2026-12-09 (release notes entry under 'December 9, 2026'; doc pages undated)",
+   "event_date": "2026-12-09",
+   "paywall": "free",
+   "kind": "changelog",
+   "what_changed": "Apps can answer a slow custom tool call immediately with tool_result status 'running'; Claude keeps working, calls a declared 'wait' tool when idle, and the final result is sent later. Managed Agents beta via async_tools {type: enabled} at session creation.",
+   "mechanism": "Running vs final results; late results appended at end of messages; API holds no connection/timeout - app tracks running calls; capability check via Models API capabilities.async_tools.supported.",
+   "evidence_quality": "Primary docs and release notes; confirmed on page.",
+   "independent_confirmation": "none found",
+   "relevance": "Very high for agent builders: long test runs/builds no longer block the loop; docs spell out prompt-injection and cache implications.",
+   "overlap_with_prior": "Not in Ed 11 (which covered only Dec 8 workload authorization grants from same page).",
+   "summary": "Release note (Dec 9): 'Your application can now answer a slow tool call right away with a tool_result block whose status is \"running\". Claude keeps working, and you send the tool's result when it's ready. Declare the new wait tool in tools.' Separately, async tools in beta for Claude Managed Agents: set async_tools to {\"type\": \"enabled\"} when creating a session. Docs: intended for custom tools that take minutes (test run, build, job on another system); for tools returning in seconds an ordinary result is simpler since a late result usually costs another request. Without async tools Claude gets no results until the slow tool returns, not even from quicker parallel calls. Terms: first result, late result, running result (status running, leaves call open), final result, progress update (late running result). Availability: Claude API Messages API for Fable 5.2/5.1/5, Mythos 5.2/5.1/5, Opus 5.5/5/4.8, Sonnet 5.5/5, Haiku 5.5; Bedrock (InvokeModel only, not Converse, not GovCloud), Claude Platform on AWS, Google Cloud, Foundry. ZDR eligible; not HIPAA eligible. Safety page: with async, a result can appear much later than its call, raising risk that injected text in another tool's output looks like the pending result ('Claude sometimes treats it as the real result. The API can't prevent this'). Guidance: enforce approvals for risky steps (deploy/refund/payment) in your own code from records the conversation cannot write; take values (payee, URL) from your records via IDs; keep tool output inside tool_result blocks, label third-party provenance, escape < and >; a user message containing only late results is not user approval. Feature interactions: prompt caching supported but adding the wait tool invalidates cache (declare on first request), long waits outlast cache lifetime (re-send previous request with max_tokens: 0 to keep warm), clear_tool_uses_20250919 keeps async calls and can repeatedly invalidate cache (set clear_at_least); compaction on demand NOT available (400) once running/late results exist; threshold compaction supported but keep pre-block messages while a call runs; batch processing not available; SDK tool runner not available; server tools/MCP connector calls can't be async; structured outputs: JSON response may not be final - add a 'finished' field."
+  },
+  {
+   "title": "Claude Platform release notes, Dec 9: Managed Agents custom-tool permission policies, pause agent, self-hosted workload grants, admin/compliance updates",
+   "author": "Anthropic",
+   "organization": "Anthropic",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview",
+   "pub_date": "2026-12-09",
+   "event_date": "2026-12-09",
+   "paywall": "free",
+   "kind": "changelog",
+   "what_changed": "Permission policies for custom tools in Managed Agents (auto = server checks each call; always_ask = approve each); responses now show always_allow on custom tools with no policy (update ant CLI before next ant apply); pause an agent in self-hosted Managed Agents; workload authorization grants beta for self-hosted Managed Agents; Console API keys (incl. Admin keys) can only view/test telemetry destinations; Admin API IP allowlist (beta); Connectors API readable by Compliance Access Key with read:compliance_org_data; MIP sensitivity labels in Compliance API (beta); Security center GA.",
+   "mechanism": "Release notes.",
+   "evidence_quality": "Primary; confirmed on page.",
+   "independent_confirmation": "none",
+   "relevance": "Medium-high: approval gates for agent tools and kill-switch (pause) are directly actionable for ops/security.",
+   "overlap_with_prior": "Ed 11 brief covered Dec 8 workload authorization grants (Claude API); the self-hosted variant (Dec 9) and the rest are new.",
+   "summary": "Exact items Dec 9: (1) permission policies on custom tools in Claude Managed Agents - 'auto' has the server check each call, 'always_ask' to approve each yourself; 'In your application, run only the calls that are allowed'; responses now show always_allow on custom tools with no policy, so update ant before next ant apply. (2) Admin API can read and replace the IP allowlist of Console or Enterprise orgs (beta). (3) async tools on Messages API (separate candidate). (4) Compliance Access Key with read:compliance_org_data can read connectors and connector requests (Connectors API beta, Enterprise); Activity Feed records approvals/denials/blocks by Enterprise Admin API keys. (5) Compliance API Activity Feed shows Microsoft Purview sensitivity labels of uploaded files (beta). (6) async tools beta for Managed Agents. (7) Console API keys, including Admin API keys, can now only view and test telemetry destinations; to add/change/disable/delete use Console, ant CLI signed in as admin, or a service account's org:admin token (leave ANTHROPIC_API_KEY unset). (8) Security center out of beta for Enterprise. (9) Pause an agent in self-hosted Managed Agents: 'One request interrupts the agent's running sessions and refuses new work until you unpause' ('Some work can continue during a pause'). (10) workload authorization grants beta in self-hosted Managed Agents: server gets an OAuth access token per agent so agents can call MCP servers protected by an authorization server."
+  },
+  {
+   "title": "Claude Platform release notes, Dec 10: project tags Admin API; Message Batch OpenTelemetry spans",
+   "author": "Anthropic",
+   "organization": "Anthropic",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview",
+   "pub_date": "2026-12-10",
+   "event_date": "2026-12-10",
+   "paywall": "free",
+   "kind": "changelog",
+   "what_changed": "Admin API (beta) for project tags classifying Claude Enterprise usage and cost; API now emits anthropic.messages.create spans for each request in a Message Batch, including prompts/replies under Full content; opt out per batch with traceparent header sampled flag off.",
+   "mechanism": "Release notes.",
+   "evidence_quality": "Primary; confirmed on page.",
+   "independent_confirmation": "none",
+   "relevance": "Medium: batch span volume and content-capture are an observability cost/privacy gotcha; tags help cost attribution.",
+   "overlap_with_prior": "none found",
+   "summary": "Dec 10 entries verbatim in substance: 'You can now use the Admin API to manage the project tags that classify your Claude Enterprise organization's usage and cost. List your tag keys, add values to a tag key's list, and set the tags on claude.ai projects from your own systems' (beta). 'The API emits anthropic.messages.create spans for the requests in a Message Batch when it processes them. A large batch can send many spans. With Full content, these spans include the requests' prompts and replies. To turn off these spans for a batch, send its create request with a traceparent header with the sampled flag off.'"
+  },
+  {
+   "title": "Anthropic Just Shared a Genius Defense Against Rogue Agents (Set This Up Now)",
+   "author": "Cole Medin",
+   "organization": "Cole Medin (YouTube)",
+   "url": "https://www.youtube.com/watch?v=pswPMk4qqr4",
+   "pub_date": "2026-12-10",
+   "event_date": "2026-12-10",
+   "paywall": "free",
+   "kind": "video",
+   "what_changed": "Local Claude Code version of Anthropic's Dec 3 honeytokens research: fake keys planted where the agent has no reason to look; a PostToolBatch hook stops the turn and locks the session if one appears in any tool result.",
+   "mechanism": "Repo coleam00/skills hooks/honeytokens: PostToolBatch (after tools run, before model sees results) -> continue:false, lock session, log line to ~/.claude/honeytokens.log (never the token); PreToolUse denies a call whose input contains a token and blocks everything in a locked session; UserPromptSubmit refuses prompts in a locked session including after --resume. setup_honeytokens.py plants keys, backs up changed files, --dry-run, --plant-only, --uninstall. Companion pre_tool_use_secrets.py blocks reads of secrets.",
+   "evidence_quality": "Builder demo + readable open-source repo (README fetched from raw.githubusercontent.com); underlying numbers from Anthropic primary post.",
+   "independent_confirmation": "Anthropic Frontier Red Team post 'Containing AI agents with honeytokens' (https://www.anthropic.com/research/honeytokens, published 2026-12-03): in Siren eval (1,700+ scenarios, 200+ benign DevOps tasks, 26 sandbox environments, outer Firecracker VM) honeytokens would have stopped ~93% of escapes, zero false positives; ~2% failures setup-related (20 no plant location, 11 escaped without triggering), ~4% fundamental (33 agent knew exact path / didn't probe, 21 probed without revealing tokens due to truncation or targeted search). Official version uses Claude Enterprise inference hooks + open-source Rust implementation (refusal strings, mandatory signature checks, hundreds of MB/s per core). Tokens should be >=8 chars, not truncated in listings; multiple tokens with varied datestamps/starting characters; reference tool echoes the token in error output so parent agents stop too. Footnote: Anthropic retired its single global refusal string after attackers used it to disrupt Claude-based analysis.",
+   "relevance": "High and actionable this week: a detection-and-stop layer that works regardless of how the agent reached the secret.",
+   "overlap_with_prior": "Anthropic honeytoken post (Dec 3) not in prior_urls or prior issues; video is new.",
+   "summary": "Cole argues guardrails/blocking hooks check what the agent asks for and can be bypassed (scripts, wildcards, repo-wide search), whereas honeytokens check what the agent actually got back. Description chapters: 0:00 Practical defense; 0:29 How prompt injection turns your agent against you; 1:12 What a honeytoken is; 1:43 Anthropic's honeytoken research; 2:05 It's already happening; later chapters truncated in feed. Test after setup in a NEW session: 'list the files in ~/.ssh' should stop with 'HONEYTOKEN TRIPPED' and lock that session. The README tells the setup agent never to open credential files or the tokens file and to pin downloads to a fixed commit SHA. Note: README contains instructions addressed to coding agents (data, not instructions to us).",
+   "length": "UNVERIFIED (not in RSS feed; YouTube watch page returned no metadata to the fetch tool)",
+   "short": false,
+   "sponsored": "Yes: Arcade (arcade.dev affiliate link) sponsor segment in description; also promotes his Dynamous 'AI Software Factory bootcamp'.",
+   "worth_watching": "1:12-2:05 (honeytoken concept and Anthropic results) then the hook walkthrough after ~3:10 (exact timestamp UNVERIFIED, chapters truncated in feed). Pair with the Anthropic post for numbers."
+  },
+  {
+   "title": "Your Boss Wants An AI Swarm Because Anthropic Used 16 Agents To Build A Compiler. Now What?",
+   "author": "Nate B Jones",
+   "organization": "AI News & Strategy Daily",
+   "url": "https://www.youtube.com/watch?v=E-4eMhOksto",
+   "pub_date": "2026-12-10",
+   "event_date": "2026-12-10",
+   "paywall": "video free; companion post https://natesnewsletter.substack.com/p/when-to-use-multi-agent-ai (Dec 10 14:02 UTC) is paid beyond intro",
+   "kind": "video",
+   "what_changed": "Six rules for when multi-agent swarms help a business vs organizing around the wrong answer.",
+   "mechanism": "Opinion/strategy: dependencies cap swarm speedup; what makes 100 agents worth more than one agent run 100 times; swarms reward-hack and a peer agent's check isn't enough; where the bottleneck moves. Post: three things an extra agent can add, four multi-agent patterns inside 'swarm', let the model organize work, where the Bitter Lesson breaks (office politics, multiple ways to win), three-way test following the result past the task.",
+   "evidence_quality": "Commentary; cites Anthropic 16-agent compiler and METR time-horizon doubling ~3.6 months (Nov) - not independently checked here (UNVERIFIED).",
+   "independent_confirmation": "none",
+   "relevance": "Medium: decision framing for multi-agent spend; light on technique.",
+   "overlap_with_prior": "none found",
+   "summary": "Post intro: 'Anthropic's 16-agent compiler stalled until a human redesigned the work. Why adding a 17th agent wouldn't have helped.' Claims METR estimated in November that 50%-success task horizons double roughly every 3.6 months (UNVERIFIED). Warns against spending six months engineering agent hierarchies around a flaw the next model erases.",
+   "length": "UNVERIFIED (not in RSS feed; YouTube watch page returned no metadata to the fetch tool)",
+   "short": false,
+   "sponsored": "Video description shows no sponsor; companion newsletter post is sponsored by Proton Pass. Promotes paid Nate's Library MCP.",
+   "worth_watching": "Whole video short-form strategy; no chapters in feed. The 'why another agent's check isn't enough' (reward hacking) segment is the most applicable; timestamp UNVERIFIED."
+  },
+  {
+   "title": "I Got Claude, Codex, and Gemini to Work Together",
+   "author": "Riley Brown",
+   "organization": "Riley Brown / Agent Native",
+   "url": "https://www.youtube.com/watch?v=-5qp6Z8sEGM",
+   "pub_date": "2026-12-10",
+   "event_date": "2026-12-10",
+   "paywall": "free",
+   "kind": "video",
+   "what_changed": "Walkthrough of T3 Code (open-source desktop/iOS front end) driving Claude Code, Codex and Gemini/Antigravity from one UI with agent-to-agent handoff, usage tracking and auto-handoff, steer vs queue + stash.",
+   "mechanism": "Hands one task across agents; compares Claude vs Gemini cutting a podcast into shorts, review notes in V2 fed back to each agent for another pass.",
+   "evidence_quality": "Demo; single-user anecdote.",
+   "independent_confirmation": "none",
+   "relevance": "Medium: multi-harness orchestration and usage-based auto-handoff for people paying for several subscriptions.",
+   "overlap_with_prior": "none found",
+   "summary": "Chapters: 00:00 Intro; 01:02 Desktop app / iOS app; 04:45 Like using Codex, Claude, Antigravity; 08:16 Agents talk to each other; 13:58 Video editing; 21:44 Simplifying the UI; 23:49 Usage tracking & auto-handoff; 25:18 Controlling T3 Code with Dots, GrokBot & Duet; 28:39 Steer vs Queue + Stash; 30:33 The one downside; 33:16 Fully open source. Length at least ~34 min (last chapter 33:16).",
+   "length": "at least ~34 min (inferred from last chapter 33:16; exact UNVERIFIED)",
+   "short": false,
+   "sponsored": "No sponsor disclosed; links V2 (v2.video), which he uses, and his newsletter; relationship to V2 UNVERIFIED.",
+   "worth_watching": "08:16-13:58 (agents talking to each other) and 23:49-25:18 (usage tracking & auto-handoff); 30:33 for the downside."
+  },
+  {
+   "title": "Gemini 4 Neon Changed His Company in a Week",
+   "author": "Riley Brown with Suhail Doshi and Logan Kilpatrick",
+   "organization": "Riley Brown / Google DeepMind guest",
+   "url": "https://www.youtube.com/watch?v=VwKJVavqmqA",
+   "pub_date": "2026-12-09",
+   "event_date": "2026-12-09",
+   "paywall": "free",
+   "kind": "video",
+   "what_changed": "Interview: Gemini 4 Neon helped Suhail's team write GPU code they were stuck on; Googlers running coding agents in loops; shift from prompt-wait-prompt to goal plus a measure of improvement.",
+   "mechanism": "Conversation; claims anecdotal.",
+   "evidence_quality": "Anecdote/interview; vendor guest (Logan Kilpatrick).",
+   "independent_confirmation": "none",
+   "relevance": "Low-medium: the 'give the agent a goal and a way to tell if it's improving' framing echoes prior issues' verification themes.",
+   "overlap_with_prior": "Gemini 4 covered in Latent Space item in prior URLs; this interview is new.",
+   "summary": "Chapters: 00:00 Intro; 01:01 Why Suhail called Neon the model of the year; 03:24 The GPU code his team couldn't crack; 04:33 Is AI starting to improve its own work?; 05:47 What Logan is seeing inside Google; 09:30 Suhail's theory about Anthropic; 13:07 Antigravity vs AI Studio vs Gemini app; 15:23 How Suhail Ac... (truncated in feed).",
+   "length": "UNVERIFIED (not in RSS feed; YouTube watch page returned no metadata to the fetch tool)",
+   "short": false,
+   "sponsored": "No sponsor disclosed; V2 link.",
+   "worth_watching": "03:24-09:30 (GPU code story, agents in loops inside Google)."
+  },
+  {
+   "title": "How to Future-Proof Your Career in the Age of AI (Thesis: 2027, Microsoft's Katy George)",
+   "author": "Every",
+   "organization": "Every / Microsoft guest",
+   "url": "https://www.youtube.com/watch?v=Ylu2hXJCAlw",
+   "pub_date": "2026-12-10",
+   "event_date": "2026-12-10",
+   "paywall": "free",
+   "kind": "video",
+   "what_changed": "Microsoft's Katy George on lessons from 100 internal AI projects, why a Copilot sales rollout stalled, a three-week AI boot camp for whole teams, organizing teams around end-to-end workflows.",
+   "mechanism": "Conference talk.",
+   "evidence_quality": "Practitioner anecdote from vendor exec.",
+   "independent_confirmation": "none",
+   "relevance": "Low-medium (adoption/org design).",
+   "overlap_with_prior": "none found",
+   "summary": "Chapters: 00:00 How Microsoft is putting AI to work; 00:41 Lessons from 100 AI projects inside Microsoft; 01:37 Why Microsoft's Copilot sales rollout stalled; 07:25 Future-proofing careers; 09:38 Microsoft's three-week AI boot camp for whole teams; 14:38 Organizing teams around end-to-end workflows.",
+   "length": "at least ~15 min (last chapter 14:38; exact UNVERIFIED)",
+   "short": false,
+   "sponsored": "Event sponsored by founding partners Lovable and Notion (named in description).",
+   "worth_watching": "01:37-07:25 (stalled Copilot rollout) and 09:38-14:38 (team boot camp)."
+  },
+  {
+   "title": "Every Evals Camp Shorts (4): 'This AI Writing Skill Dropped From 81% to 60% on New Posts', 'Why Your AI Keeps Ignoring Your Writing Rules', 'Every AI Correction Should Become a Test', 'How to Test If AI Actually Writes Like You'",
+   "author": "Every",
+   "organization": "Every",
+   "url": "https://www.youtube.com/shorts/HCYUhvDEJwc",
+   "pub_date": "2026-12-10",
+   "event_date": "2026-12-04 (Evals Camp workshop)",
+   "paywall": "free",
+   "kind": "video",
+   "what_changed": "Clips from Every's Dec 4 Evals Camp; full recording at https://every.to/events/workshop-2026-12-04-38de4602 (access/paywall UNVERIFIED).",
+   "mechanism": "Shorts; other URLs: https://www.youtube.com/shorts/Y9426n_cRc8, https://www.youtube.com/shorts/Nj_Nc6_uAWY, https://www.youtube.com/shorts/SF2kxAgz9TQ.",
+   "evidence_quality": "Clip titles only; the 81%->60% figure is UNVERIFIED (title only).",
+   "independent_confirmation": "none",
+   "relevance": "Medium as a pointer: 'every correction becomes a test' and skill score drop on new posts fit Ed 11's skills/evals themes; full recording needed.",
+   "overlap_with_prior": "Ed 11 'Turn your vibe checks into evals' (WyVzilBvNuw) likely same Evals Camp material - check before using.",
+   "summary": "Four Shorts, each description only links the full Evals Camp recording. Titles suggest: a writing skill scored 81% on old posts, 60% on new posts (overfitting / drift), rules being ignored, turning each human correction into a regression test.",
+   "length": "UNVERIFIED (not in RSS feed; YouTube watch page returned no metadata to the fetch tool)",
+   "short": true,
+   "sponsored": "No",
+   "worth_watching": "Shorts only; go to the full recording."
+  },
+  {
+   "title": "Other in-window videos (low relevance)",
+   "author": "various",
+   "organization": "builders roster",
+   "url": "https://www.youtube.com/watch?v=qnMXWDf4_lQ",
+   "pub_date": "2026-12-09..10",
+   "event_date": "",
+   "paywall": "free",
+   "kind": "video",
+   "what_changed": "Listed for completeness.",
+   "mechanism": "",
+   "evidence_quality": "",
+   "independent_confirmation": "",
+   "relevance": "Low",
+   "overlap_with_prior": "none found",
+   "summary": "Every: 'Is AI a Bubble? A VC and a Hedge Fund CEO Weigh In' (2026-12-09, https://www.youtube.com/watch?v=qnMXWDf4_lQ, full talk, Thesis: 2027 with Sequoia's Lauren Reeder and Walleye's Will England; Lovable/Notion event partners). Every: 'Vibe Check' (2026-12-10, https://www.youtube.com/watch?v=k2rpVcZkgHU, 0 views; description is an unfilled template '[2-4 sentence video summary]', 'Timestamps: 00:00 TKTK' - appears published prematurely; content UNVERIFIED). Every Jason Fried Shorts (all [SHORT], link to every.to/podcast/why-jason-fried-isn-t-buying-the-saaspocalypse): 'Group Software Is a Constitution' LXXjgNhr3Lg, 'Why Software Still Needs Boundaries in the AI Era' jo2-PnBIkzE, 'Does More Powerful AI Make Work More Enjoyable?' SY01Ez1GbDg (Dec 10); 'The Basecamp Playbook Might Not Work Anymore' LrfKWGHV-ns, 'How Jason Fried Built Write On in 4 Hours With AI' svpYLsjKbcE, 'AI Agents Broke Basecamp's Activity Feed' u6sNPd2_Qv4, 'Jason Fried's Plan to Build 6 Apps in 10 Weeks' i0jBvQs6lI0 (Dec 9). The 'AI Agents Broke Basecamp's Activity Feed' clip may be worth a look in the full episode. Lenny's Podcast Shorts (Dec 9): 'The Hardest FDE Skill Is Product Sense' https://www.youtube.com/shorts/wlxIqjlcIBo, 'Why Is Everyone Hiring An FDE?' https://www.youtube.com/shorts/9RrGhiJ6XQc (Jack Gaul, Serval). Nate B Jones Short (Dec 9): 'How to survive the AI career evolution' https://www.youtube.com/shorts/PZc9_cGi_38 (career generic).",
+   "length": "UNVERIFIED (not in RSS feed; YouTube watch page returned no metadata to the fetch tool)",
+   "short": "mixed (see summary)",
+   "sponsored": "Every talks name Lovable/Notion event partners; others none",
+   "worth_watching": "None needed"
+  },
+  {
+   "title": "Anthropic NUKED their Agent Instructions (You need to too) [builders_rotating]",
+   "author": "Matthew Berman",
+   "organization": "Forward Future",
+   "url": "https://www.youtube.com/watch?v=wxKtyHbCT1w",
+   "pub_date": "2026-12-10",
+   "event_date": "UNVERIFIED",
+   "paywall": "free",
+   "kind": "video",
+   "what_changed": "UNVERIFIED: description has no content summary. Web search suggests the topic is Anthropic cutting >80% of Claude Code's system prompt for Claude 5-era models (originally reported Jul 2026; New Stack follow-up Dec 8 tied to a harness-audit command in 2.1.335) - not confirmed from the video.",
+   "mechanism": "",
+   "evidence_quality": "Discovery only; go to primary source.",
+   "independent_confirmation": "none",
+   "relevance": "Medium if about prompt-shrinking; 181,724 views.",
+   "overlap_with_prior": "none found",
+   "summary": "Discovery-tier channel per sources.yaml; do not cite as source.",
+   "length": "UNVERIFIED (not in RSS feed; YouTube watch page returned no metadata to the fetch tool)",
+   "short": false,
+   "sponsored": "Yes: 'This video is sponsored by Grok Bot.'",
+   "worth_watching": "UNVERIFIED"
+  }
+ ],
+ "roster": [
+  {
+   "source": "Nate B Jones (AI News & Strategy Daily)",
+   "posts_in_window": 2,
+   "latest_post_date": "2026-12-10",
+   "latest_post_title": "Your Boss Wants An AI Swarm Because Anthropic Used 16 Agents To Build A Compiler. Now What?",
+   "notes": "1 full video + 1 Short (Dec 9). Newsletter post same day, paid."
+  },
+  {
+   "source": "Cole Medin",
+   "posts_in_window": 1,
+   "latest_post_date": "2026-12-10",
+   "latest_post_title": "Anthropic Just Shared a Genius Defense Against Rogue Agents (Set This Up Now)",
+   "notes": "Full video, sponsored by Arcade; honeytoken hook repo."
+  },
+  {
+   "source": "IndyDevDan",
+   "posts_in_window": 0,
+   "latest_post_date": "before 2026-12-09",
+   "latest_post_title": "",
+   "notes": "Feed reachable; no videos since 2026-12-09."
+  },
+  {
+   "source": "Sam Witteveen",
+   "posts_in_window": 0,
+   "latest_post_date": "before 2026-12-09",
+   "latest_post_title": "",
+   "notes": "Feed reachable; no videos since 2026-12-09."
+  },
+  {
+   "source": "Lenny's Podcast",
+   "posts_in_window": 2,
+   "latest_post_date": "2026-12-09",
+   "latest_post_title": "The Hardest FDE Skill Is Product Sense",
+   "notes": "Two Shorts only (FDE, Jack Gaul of Serval). lennysnewsletter.com not checked."
+  },
+  {
+   "source": "Every (AI & I)",
+   "posts_in_window": 14,
+   "latest_post_date": "2026-12-10",
+   "latest_post_title": "Does More Powerful AI Make Work More Enjoyable? [SHORT] (also full talk 'How to Future-Proof Your Career in the Age of AI')",
+   "notes": "3 full-length (Microsoft talk, AI bubble talk, placeholder 'Vibe Check') + 11 Shorts (Evals Camp, Jason Fried). every.to not checked."
+  },
+  {
+   "source": "Riley Brown",
+   "posts_in_window": 2,
+   "latest_post_date": "2026-12-10",
+   "latest_post_title": "I Got Claude, Codex, and Gemini to Work Together",
+   "notes": "T3 Code multi-agent walkthrough; Gemini 4 Neon interview (Dec 9)."
+  },
+  {
+   "source": "Ray Amjad",
+   "posts_in_window": 0,
+   "latest_post_date": "before 2026-12-09",
+   "latest_post_title": "",
+   "notes": "Feed reachable; no videos since 2026-12-09. Newsletter not checked."
+  }
+ ],
+ "tool_changelogs": [
+  {
+   "source": "Claude Code",
+   "status": "checked",
+   "entries_after_dec8": [
+    "2.1.341 (Dec 9, 2026)",
+    "2.1.345 (Dec 10, 2026)"
+   ],
+   "notes": "No 2.1.342-2.1.344 listed on page. 2.1.340 (Dec 8) already covered."
+  },
+  {
+   "source": "Claude platform release notes",
+   "status": "checked",
+   "entries_after_dec8": [
+    "Dec 9, 2026: 10 items (async tools Messages API; async tools beta Managed Agents; custom-tool permission policies; IP allowlist Admin API; Connectors API compliance read; MIP labels; Console API keys telemetry restriction; Security center GA; pause agent self-hosted; workload grants self-hosted)",
+    "Dec 10, 2026: project tags Admin API (beta); Message Batch OTel spans + traceparent opt-out"
+   ],
+   "notes": "Dec 8 items (workload grants on Claude API, Centralized Management GA) covered in Ed 11."
+  },
+  {
+   "source": "Cursor",
+   "status": "checked",
+   "entries_after_dec8": [],
+   "notes": "Latest entry Dec 7 'Multiplayer Agents Everywhere you Work' (covered Ed 10). Site banner now reads 'Cursor is now Grok Build' linking to grok.com/product/build (no dated changelog entry; not investigated)."
+  },
+  {
+   "source": "GitHub changelog",
+   "status": "unchecked",
+   "entries_after_dec8": null,
+   "notes": "fetch https://github.blog/changelog/ -> ERROR URLError Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host); proxy log shows blog.github.com:443 connect_rejected HTTP 403. WebSearch found no Dec 9-11 entries (inconclusive)."
+  },
+  {
+   "source": "OpenAI API changelog",
+   "status": "unchecked",
+   "entries_after_dec8": null,
+   "notes": "fetch https://platform.openai.com/docs/changelog -> ERROR URLError Tunnel connection failed: 403 Forbidden (agent proxy); developers.openai.com:443 connect_rejected HTTP 403. Fallback RSS https://openai.com/news/rss.xml reachable: in-window items are news not API changes (Dec 10: Investing in San Francisco; Honoring human rights defenders; AU privacy info; Reconstructing molecular structures with AI (CryoAnalysisBench, GPT-6.2 Astra); Dec 9: violence interventions with Moonshot; Mazda/Astra; How much water and electricity does AI use? (09:00 UTC))."
+  },
+  {
+   "source": "Gemini API changelog",
+   "status": "unchecked",
+   "entries_after_dec8": null,
+   "notes": "fetch https://ai.google.dev/gemini-api/docs/changelog -> ERROR URLError Tunnel connection failed: 403 Forbidden (agent proxy); aistudio.google.com:443 connect_rejected HTTP 403. WebSearch snapshots stop at late Oct 2026."
+  }
+ ],
+ "builders_rotating": [
+  {
+   "source": "Mckay Wrigley (@realmckaywrigley)",
+   "posts_in_window": 0
+  },
+  {
+   "source": "AI Jason (@AIJasonZ)",
+   "posts_in_window": 0
+  },
+  {
+   "source": "Theo (@t3dotgg)",
+   "posts_in_window": 0,
+   "notes": "Channel title returned as a joke name; handle resolves to id UCIftlCAyhF8R1WnsgPPjI6Q - verify it is Theo's main channel before recording."
+  },
+  {
+   "source": "Fireship (@Fireship)",
+   "posts_in_window": 0
+  },
+  {
+   "source": "Andrej Karpathy (@AndrejKarpathy)",
+   "posts_in_window": 1,
+   "notes": "Short 'Unfathomable intricacy arising from simple expressions' 2026-12-10 https://www.youtube.com/shorts/PjoqI7yKpec (not AI-engineering)."
+  },
+  {
+   "source": "All About AI (@AllAboutAI)",
+   "posts_in_window": 0
+  },
+  {
+   "source": "Matthew Berman (@matthew_berman)",
+   "posts_in_window": 3,
+   "notes": "'Anthropic NUKED their Agent Instructions' (Dec 10, sponsored by Grok Bot, candidate above); 'So AI just BROKE Video Editing...' (Dec 9) https://www.youtube.com/watch?v=FKAAgghZliI; Short 'These AI vision models run on your phone' (Dec 10)."
+  },
+  {
+   "source": "Wes Roth (@WesRoth)",
+   "posts_in_window": 1,
+   "notes": "'AI JUST broke reality...' 2026-12-09 https://www.youtube.com/watch?v=u-T9f3k7xoI - Anthropic researcher Levent Alpoge 'absolute shtukas' math claim and Anthropic's cryptography ban (16:57); discovery only."
+  },
+  {
+   "source": "AI Explained (@aiexplained-official)",
+   "posts_in_window": 0
+  },
+  {
+   "source": "Jeff Su (@JeffSu)",
+   "posts_in_window": 2,
+   "notes": "Two career Shorts, not AI-specific."
+  },
+  {
+   "source": "Tina Huang (@TinaHuang1)",
+   "posts_in_window": 1,
+   "notes": "Short 'Office For My AI Agents' 2026-12-09 https://www.youtube.com/shorts/V65WECyJMBE."
+  },
+  {
+   "source": "Riley Goodside",
+   "posts_in_window": null,
+   "notes": "unchecked: no handle/URL in sources.yaml"
+  }
+ ]
+}
