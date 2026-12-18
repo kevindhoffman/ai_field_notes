@@ -1,0 +1,68 @@
+{
+  "candidates": [
+    {
+      "title": "Testing the limits of inference scaling for research mathematics",
+      "author": "Tom Adamczewski",
+      "organization": "Epoch AI",
+      "url": "https://epoch.ai/publications/inference-scaling-research-mathematics",
+      "pub_date": "2026-12-16 (page META datePublished; time of day not shown, so it is UNVERIFIED whether it landed after the ~09:00 UTC Dec 16 cutoff. Not in prior_urls, not covered in Edition 14)",
+      "event_date": "2026-12-16",
+      "paywall": "none",
+      "kind": "research report",
+      "what_changed": "Largest disclosed-budget inference-scaling experiment (~$4.5M at API prices) shows returns to inference compute did not plateau for long trajectories and multi-agent swarms on 68 hard open Erdos problems; swarms showed no parallelization penalty; a newer model beat 32x more inference.",
+      "mechanism": "FrontierMath Erdos (68 Lean-formalized open Erdos problems; default budget $300/problem). GPT-6 Astra and GPT-6.2 Astra given 32x budget ($9,600/problem GPT-6 Astra; ~$6,300 GPT-6.2 Astra at release prices) spent three ways at equal cost: 32 independent attempts (best-of-32), one long trajectory with the whole budget, or a 32-agent leaderless swarm ($300 each) coordinating via a shared virtual-filesystem message board. Variants: 4-member x8 runs, 16-member x2, leader swarm (prompt-only), tree swarm (root, 5 managers, 26 members, strict messaging hierarchy, no shared board). Proofs checked in Lean with Comparator (Lean FRO checker robust to adversarial submissions).",
+      "evidence_quality": "High for a single-lab study: disclosed dollar budgets, 68 problems, Lean-verified outcomes, standard errors shown; limitations: only two OpenAI models, one domain (math), swarm agents lacked programmatic board access (author expects this reduced swarm performance), per-member budget not varied.",
+      "independent_confirmation": "None yet. Report explicitly contrasts with METR's Q4 2026 capability update (swarms helped on only one AI R&D task there; long single-agent runs plateaued early there).",
+      "relevance": "High for agent orchestration and cost: equal-cost comparison of best-of-k vs long-run vs swarm; argues verifiable tasks can absorb very large budgets productively; 2-10x cost variance between attempts on the same problem informs budgeting; prompt-imposed leaders/hierarchies had no clear effect.",
+      "overlap_with_prior": "Edition 12 cost story (cost per solved task) and Edition 14 'Anthropic scaling agents (43k agents)' brief are adjacent; METR Q4 capability update (metr.org/blog/2026-11-20) is in prior_urls. New material: dollar-denominated three-way scaling comparison.",
+      "summary": "Epoch spent about $4.5M at API prices on FrontierMath Erdos (68 conjectures chosen by Thomas Bloom from 652 open problems on erdosproblems.com; open as of Aug 2026; a human solution to any one would merit a top-journal paper). Default budget is $300/problem; GPT-6 Astra was the first nonzero scorer at 3% (2/68). Here both models got 32x budget. Median long trajectory ran 21 days and emitted ~80M output tokens (~600 novels). Findings: (1) No plateau: with long trajectories and swarms, share solved grows linearly in log(budget) up to the full budget; the last 10x budget increase solved at least as many problems as the previous one, for both models and both methods. Independent attempts tracked long trajectories up to ~$1,500/problem (GPT-6.2 Astra) and ~$2,500 (GPT-6 Astra), then plateaued. Naive extrapolation: solving half the problems would need ~$1-30M budget per problem (~$0.7-17M actual average spend because solved problems stop early); all of them, tens of billions per problem. (2) Swarms: GPT-6.2 Astra 32-agent swarm solved 25% vs 21% for the long trajectory, and every long-trajectory solve was also a swarm solve; GPT-6 Astra swarm 7% vs long trajectory 9% (one problem difference). Consistent with Toby Ord's 'stepping on toes' lambda = 1 (no parallelization penalty), ruling out Ord's 0.48-0.68 estimates from OpenAI GPT-5.6 Sol swarm results for this task. At the same $9,600 metered budget, one 32-member swarm beat 2x16, 8x4 swarms and 32 independent attempts: always better to spend on a larger swarm than repeat smaller ones. Leader swarm and tree swarm showed no clear difference vs leaderless (tree compared up to $4,280/problem; leader swarm only tested on 16 easier problems). (3) Model progress beat inference: GPT-6.2 Astra (released Nov 17, 2026, 75 days after GPT-6 Astra on Sep 3) solved 12% with a single $300 attempt, more than GPT-6 Astra's best (9%, long trajectory) at $9,600. 32x scaling gave +16 pp for GPT-6.2 Astra vs +6 pp for GPT-6 Astra. (4) Cost of solving the same problem varied 2-10x between successful attempts; a few problems solved nearly every time, the rest only occasionally. Six problems with no previous published solution solved and Lean-verified (#66, #101, #104, #595, Erdos713.parts.i, #773), bringing publicly solved benchmark problems to 26 of 68 (20 previously: 5 GPT-6 Astra at launch, 13 from OpenAI's Oct/Nov 2026 releases, 2 by other researchers with AI help). No exploitable misformalizations found despite the compute spent. Knowledge cutoffs (Apr 30 and May 18, 2026) predate benchmark creation. Also criticizes developer inference-scaling plots (o1, Aletheia, AI co-scientist, etc.) for unlabeled compute axes."
+    },
+    {
+      "title": "Building AI agents with Angie Jones",
+      "author": "Gergely Orosz (host), guest Angie Jones",
+      "organization": "The Pragmatic Engineer",
+      "url": "https://newsletter.pragmaticengineer.com/p/building-ai-agents-with-angie-jones",
+      "pub_date": "2026-12-16T17:06:32Z (confirmed on page)",
+      "event_date": "2026-12-16",
+      "paywall": "Free podcast episode with show notes, takeaways and transcript (transcript not read in full; only show notes read)",
+      "kind": "podcast episode (video/audio) with written takeaways",
+      "length": "1:22:45",
+      "short": false,
+      "sponsored": "Yes: episode sponsors turbopuffer, WorkOS Agent Auth, Linear",
+      "worth_watching": "20:02 high AI adoption at Block barely moved shipping speed; 31:37 MCP, CLIs, skills and AGENTS.md; 35:24 model routing; 48:31 making agents reliable; 56:57 evals and testing agents; 1:01:25 agent security (Block red-teaming Goose)",
+      "what_changed": "Practitioner account of why ~95% AI adoption at Block did not raise shipping speed until agents were given tickets in Slack/CI, plus a 6-level delegation maturity model and agent-building advice.",
+      "mechanism": "Diagnosis: end-2025 usage was mostly autocomplete; fix was making agents members of sprint teams able to pick up tickets from the board and delegating via Slack and CI. Maturity model: L0 not using, L1 autocomplete, L2 conversational, L3 delegating a piece of a bigger task, L4 delegating entire pieces of work, L5 agent picks its own work and ships it. Agent primitives: loop/harness, stateless nondeterministic model, system instructions, tools (CLIs, MCP), context + memory. Goose combines unit tests with evals; Block security team red-teamed Goose.",
+      "evidence_quality": "Anecdotal/interview. 95% of ~3,500 engineers and 'velocity stayed flat' are the guest's claims, no published metrics. UNVERIFIED: AAIF '300+ member companies, 10 projects'; Block 40% layoff in Feb 2026 (show notes link Dorsey's SEC letter).",
+      "independent_confirmation": "None in post; Block layoff letter linked on SEC EDGAR (not fetched).",
+      "relevance": "Medium-high: adoption vs throughput gap, delegation levels as a measurable rollout metric, skills vs AGENTS.md, evals for agents. Actionable framing for engineering leaders.",
+      "overlap_with_prior": "Adjacent to Pragmatic Engineer Ramp/Anthropic episodes (in prior_urls) and Mollick's Organizational AI Gap; new guest and Block-specific data.",
+      "summary": "Angie Jones (VP Developer Experience, Agentic AI Foundation; Goose maintainer; previously led AI education at Block) says 95% of Block's ~3,500 engineers used AI but developer velocity stayed flat because use at end-2025 was mostly autocomplete; productivity rose once agents became sprint-team members picking up tickets and work was delegated through Slack and CI. Goose was the first MCP client; Block was Anthropic's design partner on early MCP. She is the #5 contributor to Goose (Rust) without having learned Rust. Six-level AI maturity model (0 none to 5 agent picks and ships its own work). Agent primitives: loop, model, system instructions, tools, context+memory. Discusses skills vs AGENTS.md (links her post 'Did Skills Kill MCP?'), model routing, unit tests plus evals for Goose, Block security red-teaming Goose. AAIF (founded by Anthropic, OpenAI, Block) said to have 300+ member companies and 10 projects incl. MCP, OpenSandbox, AGENTS.md, Goose; agentic-commerce protocol work with Visa, Shopify, Stripe. Block laid off 40% of staff in Feb 2026, including her team. Advice: build an agent from scratch for a non-coding task (she likes Mastra); predicts coding interviews will fade in favor of track records building/deploying agents."
+    },
+    {
+      "title": "GPT-6.3 Astra beats average human players in Slay the Spire 2's Dread Mode, but trails the top human",
+      "author": "Benjamin Ou and Simon Chen",
+      "organization": "Epoch AI",
+      "url": "https://epoch.ai/data-insights/slay-the-spire-2-dread-mode",
+      "pub_date": "2026-12-17 (page META datePublished)",
+      "event_date": "2026-12-17",
+      "paywall": "none",
+      "kind": "data insight",
+      "what_changed": "First Epoch measurement of frontier models on a new, unfamiliar game mode via a visual computer-use harness.",
+      "mechanism": "SpireClimb methodology: 15 fixed RNG seeds per character x 6 characters (incl. new beta character The Fool) = 90 runs per model, StS2 beta v0.113.0 (Nov 12, 2026) frozen; visual computer-use harness with human-equivalent controls plus access to the live game wiki. Human baseline: GPT-6.2 Astra in ChatGPT Work Mode browser harness reviewed Twitch streams Nov 12-25 to tally a top player's wins; average from Spire Codex uploads as of Dec 10. Wilson 90% CIs.",
+      "evidence_quality": "Moderate: small n (90 runs), humans on random undisclosed seeds and learning between runs, wiki may be incomplete, interface errors may understate models.",
+      "independent_confirmation": "None",
+      "relevance": "Low-medium for practitioners: computer-use agents on novel tasks; methodological note on using an agent to build a human baseline from video.",
+      "overlap_with_prior": "GPT-6.3 Astra covered in Edition 13; Epoch EBR-bench insight in prior_urls.",
+      "summary": "GPT-6.3 Astra won 15/90 runs (16.67%, 90% CI 11.2-24.1%); Gemini 4 Neon 6/90 (6.67%, 3.49-12.38%); Fable 5.2 0/90 (0-2.92%). Top human 23/66 (34.85%, 25.97-44.92%); Spire Codex average human 6.1%. No CI overlap between top human and any model, so the gap is attributed to skill. Claims of human win rates up to 50% exist but lacked complete video. Epoch will revisit Dread Mode ad hoc rather than add it to regular SpireClimb results."
+    }
+  ],
+  "roster": [
+    {"source": "Nathan Lambert, Interconnects", "posts_in_window": 0, "latest_post_date": "2026-12-15", "latest_post_title": "Can you trust Hugging Face downloads as a metric of success?", "notes": "Checked RSS feed and archive (sorted new). Dec 15 post is pre-window and already used (Edition 14 HF downloads brief). Dec 14: Latest open artifacts #26."},
+    {"source": "Jack Clark, Import AI (and jack-clark.net)", "posts_in_window": 0, "latest_post_date": "2026-12-07", "latest_post_title": "Import AI 484: Semi-autonomous AI research; Google's cell LLM; and a love letter for an AI", "notes": "Checked Substack feed, archive and jack-clark.net homepage; no Dec 14 issue appeared and nothing in window."},
+    {"source": "Ethan Mollick, One Useful Thing", "posts_in_window": 0, "latest_post_date": "2026-11-30", "latest_post_title": "The Organizational AI Gap", "notes": "Checked RSS feed; archive page returned no dated rows."},
+    {"source": "Gergely Orosz, The Pragmatic Engineer", "posts_in_window": 2, "latest_post_date": "2026-12-17", "latest_post_title": "The Pulse: Why did Outlook Email go down for 24 hours?", "notes": "Dec 16 podcast 'Building AI agents with Angie Jones' (free, candidate). Dec 17 Pulse is PAID: subtitle mentions Microsoft outage, 'the lobbying-fueled war against open models', IBM HashiCorp outage/security incident; body not readable, not a candidate. Dec 15 'story of Exact' deepdive is pre-window."},
+    {"source": "Lilian Weng", "posts_in_window": 0, "latest_post_date": "2026-07-04", "latest_post_title": "Harness Engineering for Self-Improvement", "notes": "Checked homepage and index.xml."},
+    {"source": "METR", "posts_in_window": 0, "latest_post_date": "2026-12-15", "latest_post_title": "Measuring AI Abilities to Conceal and Detect Off Task Actions", "notes": "Checked feed.xml (lastBuildDate Dec 17 but no new item), research and notes pages. Dec 15 item already used in Edition 14. metr.org/updates/ returned HTTP 404."},
+    {"source": "Epoch AI", "posts_in_window": 2, "latest_post_date": "2026-12-17", "latest_post_title": "GPT-6.3 Astra beats average human players in Slay the Spire 2's Dread Mode, but trails the top human", "notes": "Dec 16 report on inference scaling for research math (lead candidate; time of day UNVERIFIED vs 09:00 UTC cutoff, not in prior issues) and Dec 17 data insight. epoch.ai/latest cards carry no extractable links; URLs found via WebSearch then fetched. Epoch Substack latest Dec 10. epoch.ai feed.xml/rss.xml 404."}
+  ]
+}
