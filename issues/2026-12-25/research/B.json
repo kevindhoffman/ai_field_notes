@@ -1,0 +1,64 @@
+{
+  "candidates": [
+    {
+      "title": "Will Nvidia's Rubin accelerate the AI compute buildout?",
+      "author": "Josh You",
+      "organization": "Epoch AI",
+      "url": "https://epoch.ai/latest/nvidia-rubin-ai-compute-buildout",
+      "pub_date": "2026-12-23 (page shows 'Dec. 23, 2026', META datePublished 2026-12-23; time of day UNVERIFIED, so may fall just before the ~09:00 UTC Dec 23 cutoff)",
+      "event_date": "Nvidia fiscal quarter ending 2026-10-25",
+      "paywall": "none",
+      "kind": "analysis/update (data)",
+      "what_changed": "First Epoch estimate of Rubin GPU unit sales and of what Rubin means for compute-shipment growth in 2027.",
+      "mechanism": "Units estimated from Nvidia's ~$20B Vera Rubin platform revenue: minus 20% networking leaves $16B compute revenue, divided by ~$75k Nvidia compute revenue per GPU (range $65k-$86.5k) gives ~210k GPUs. Performance compared on FP8 spec, TPP, memory/bandwidth, MLPerf training, SemiAnalysis InferenceX, and Epoch's Inference Performance Index (IPI).",
+      "evidence_quality": "Moderate: model-based estimate with stated CI; inputs are analyst price estimates and Nvidia's platform-level revenue disclosure; benchmark comparisons cite Nvidia MLPerf and SemiAnalysis.",
+      "independent_confirmation": "None beyond cited third-party benchmarks (MLPerf, SemiAnalysis InferenceX).",
+      "relevance": "Medium-low for the practitioner lens; useful context for inference cost/capacity planning (Rubin ~20% more IPI per dollar than GB300; advantage grows at higher tokens/sec/user).",
+      "overlap_with_prior": "Not in prior_urls. Epoch laptop-models insight (Dec 22) was covered in Ed. 17; this is a different piece.",
+      "summary": "Epoch estimates Nvidia sold ~200,000 Rubin GPUs (median 210,000; CI 170,000-240,000) in its fiscal quarter ending Oct 25, 2026, the chip's first quarter on sale (production shipments began late Jul/Aug 2026). In FP8 a Rubin = 3.5 GB300 = 8.8 H100, so 200k Rubins is ~1.8M H100-equivalents; Nvidia overall shipped ~5.7M H100e that quarter, up ~40% q/q. Vera Rubin was ~$20B revenue, <20% of data center revenue; Rubin volumes expected to grow at least 5x, so Nvidia may soon ship >10M H100e/quarter. Specs: 17.5 PFLOP/s FP8 (3.5x GB300, 8.8x H100); advantage only 2.3x in FP4 and 1.6x at 16-bit; TPP advantage 2.3x over GB300. Memory: same 288 GB HBM as GB300 (3.6x H100); bandwidth 2.4x GB300, ~6x H100. Rack-level: Rubin NVL72 (~$7M, 187 kW) is 1.7-1.9x as cost-efficient in FP8 compute as GB200/GB300 and >2x as energy efficient as GB300. Real-world: Nvidia's MLPerf shows only 2x over GB300 pre-training DeepSeek-V3 in FP8, as low as 1.4x on other workloads (software maturity historically adds 34-57%, e.g. H100 over 2024). SemiAnalysis InferenceX: 2.2x-4.8x tokens/GPU serving DeepSeek-V4 Pro at 75-100 tok/s/user; per TCO dollar 1.4x at 75 tps and 3.1x at 100 tps (TCO $3.61 vs $2.31 per GPU-hour), >60x at 170 tps, i.e. Rubin makes higher interactivity viable. Epoch IPI puts Rubin at ~2.2 GB300s (1.8x-6.9x across 50-400 tok/s/user) and only ~20% more IPI per dollar. Scenarios for the fiscal quarter ending Jul 2027 (assuming Nvidia's 75% revenue growth guidance): compute shipments grow ~3.5x if Rubin = 3.5 GB300s, ~2x if Rubin = 2 GB300s (in line with ~2.1x FP8 growth y/y in Q2 2026). Caveat: Broadcom appears to be growing faster than Nvidia."
+    },
+    {
+      "title": "How US adults used AI for the 2026 midterms",
+      "author": "Amreeta Das",
+      "organization": "Epoch AI (with PF Global)",
+      "url": "https://epoch.ai/publications/how-us-adults-used-ai-2026-midterms",
+      "pub_date": "2026-12-23 (page shows 'Dec. 23, 2026', META datePublished 2026-12-23; time of day UNVERIFIED)",
+      "event_date": "Survey fielded 2026-11-20 to 2026-11-27",
+      "paywall": "none",
+      "kind": "survey report",
+      "what_changed": "New polling on AI as an election-information source after the 2026 US midterms.",
+      "mechanism": "Online non-random sample of 2,114 US adults, weighted by age, gender, state, education, race; attention check using a fictitious AI platform; 90% Wilson CIs on effective sample size.",
+      "evidence_quality": "Moderate-low: non-random online sample, self-reported, 2-4 weeks after the election (recall error); question wording affects the 11% vs 27% gap.",
+      "independent_confirmation": "None.",
+      "relevance": "Low for the applied engineering lens (adoption/societal); possible one-line brief.",
+      "overlap_with_prior": "Not in prior_urls; no prior coverage.",
+      "summary": "11% of US adults used an AI chatbot for midterm info, vs social media 43%, search 33%, friends/family/coworkers 32%, podcasts 13%, influencers 11%. Only 7% of chatbot users relied on it as their only source (vs 19% for search, 18% for social). 27% used 'AI' for at least one of eight listed topics: candidate positions 10%, where to vote 9%, who to vote for 7%; 19% researched voting procedures, 12% voting decisions. Of voters who used AI (n=497), 51% said it probably/definitely changed how they voted; 68% among those researching voting decisions vs 38% for other topics only. AI users (n=556) trusted AI for election info at 71-85% across four topics vs 30-47% of others; but only 24% would strongly trust it on candidate positions vs 41% on where to vote. Data and questionnaire on Epoch's polling hub."
+    },
+    {
+      "title": "The Pragmatic Engineer in 2026",
+      "author": "Gergely Orosz",
+      "organization": "The Pragmatic Engineer",
+      "url": "https://newsletter.pragmaticengineer.com/p/the-pragmatic-engineer-in-2026",
+      "pub_date": "2026-12-23T13:02:41Z (confirmed on page and META datePublished)",
+      "event_date": "2026-12-23",
+      "paywall": "free (Announcements post, full text readable)",
+      "kind": "year-in-review / roundup",
+      "what_changed": "Year-end retrospective: most-read articles and podcasts of 2026 plus trend summary. No new primary research.",
+      "mechanism": "n/a (curation and commentary).",
+      "evidence_quality": "Low as evidence (author recap, links to earlier reporting).",
+      "independent_confirmation": "n/a",
+      "relevance": "Low-medium: could anchor a 'year in agentic engineering' sidebar; mostly re-links material already covered.",
+      "overlap_with_prior": "High: references essay challenge (Part 2 covered in Ed. 17), software factories and code reviews, Ramp, Anthropic and inference engineering pieces already in prior_urls.",
+      "summary": "Orosz frames 2026 as the year agents proved more capable than predicted (starting with Peter Steinberger's 'Clawd' agent, renamed OpenClaw after he joined OpenAI). Five most-read 2026 articles: 'When AI writes almost all code, what happens to software engineering?' (Jan), 'Why is Meta destroying its engineering organization?' (20-30% of engineers reassigned to AI training), 'Inside OpenAI's agentic software factory', 'Are AI agents actually slowing us down?', 'How Codex is built'. Favorites include software factory explainer, essay-challenge winner Neil Kakkar (~10x more shipped to production), inference engineering, Optiver, and 'What's happening with code reviews?'. Top podcasts: Boris Cherny (Claude Code), Steinberger ('I ship code I don't read'), Satya Nadella, DHH, Kleppmann, Matt Pocock (agent skills), Grady Booch, Pi self-modifying harness, Dax Raad (OpenCode), Katelyn Lesse (Anthropic API rewrite Python to Rust). Trends: long-running agents and AI-driven migrations (Bun Zig to Rust; Asana, Airbnb, Uber); token spend: 'tokenmaxxing' in April, cost-cutting by May, moves to open models by September; FDE listings up 4x y/y while native mobile/frontend roles decline; June US export-control order suspending Anthropic's Fable; Anthropic and Microsoft lobbying against open models, TRACE and SAFE AI bills; AWS me-south-1 permanent data loss (Sept) after March drone strike; GPU and CPU cloud shortages; AI-generated security reports overwhelming maintainers; Railway, Perplexity, IBM/HashiCorp incidents. Essay challenge: 82 essays from 27 countries. TPE AI survey had 900+ respondents; larger survey planned for 2027. Pragmatic Summit returns Feb 2027 (SF); possible London event fall 2027."
+    }
+  ],
+  "roster": [
+    {"source": "Nathan Lambert, Interconnects", "posts_in_window": 0, "latest_post_date": "2026-12-19T14:24Z", "latest_post_title": "Anthropic's guardrails against open science will rapidly increase AI risk", "notes": "Checked /archive. Already used in Ed. 16."},
+    {"source": "Jack Clark, Import AI", "posts_in_window": 0, "latest_post_date": "2026-12-07T14:02Z", "latest_post_title": "Import AI 484: Semi-autonomous AI research; Google's cell LLM; and a love letter for an AI", "notes": "Checked importai.substack.com/archive and jack-clark.net; both latest Dec 7. No issues Dec 14 or Dec 21."},
+    {"source": "Ethan Mollick, One Useful Thing", "posts_in_window": 0, "latest_post_date": "2026-12-21T19:38Z", "latest_post_title": "Machines I Built in My Sleep", "notes": "Already in prior_urls."},
+    {"source": "Gergely Orosz, The Pragmatic Engineer", "posts_in_window": 1, "latest_post_date": "2026-12-23T13:02Z", "latest_post_title": "The Pragmatic Engineer in 2026", "notes": "Free year-in-review roundup; little new material. Previous post Dec 22 (essay challenge Part 2) already covered."},
+    {"source": "Lilian Weng", "posts_in_window": 0, "latest_post_date": "2026-07-04", "latest_post_title": "Harness Engineering for Self-Improvement", "notes": "Checked /archives/."},
+    {"source": "METR", "posts_in_window": 0, "latest_post_date": "2026-12-22", "latest_post_title": "Summary of METR's review of evidence regarding Amazon Ergo (blog)", "notes": "Blog latest Dec 22 (Amazon Ergo, metr.org/blog/2026-12-22-amazon-ergo/, before the window and not in prior_urls; not read). Notes latest Dec 19 (reward hacking, covered). Research latest Dec 15 (monitorability, covered)."},
+    {"source": "Epoch AI", "posts_in_window": 2, "latest_post_date": "2026-12-23", "latest_post_title": "Will Nvidia's Rubin accelerate the AI compute buildout? / How US adults used AI for the 2026 midterms", "notes": "Both dated Dec 23 with no time on the page, so whether they fall after the ~09:00 UTC cutoff is UNVERIFIED. Data-insights latest Dec 22 (laptop models, covered; EUV share). Nothing Dec 24-25."}
+  ]
+}
