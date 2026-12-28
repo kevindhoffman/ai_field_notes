@@ -1,0 +1,121 @@
+{
+ "candidates": [
+  {
+   "title": "Dedicated cryptanalysis safeguards for Gemini",
+   "author": "Google DeepMind (no byline on page)",
+   "organization": "Google DeepMind",
+   "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/",
+   "pub_date": "2026-12-27T14:50:31Z (page meta datePublished; visible date December 27, 2026)",
+   "event_date": "2026-12-27 (rollout 'started'; Prohibited Use Policy update announced as forthcoming, no date given)",
+   "paywall": "none",
+   "kind": "lab policy / model safeguard announcement",
+   "what_changed": "Google is rolling out classifier-style safeguards on its latest Gemini models (currently Carbon and Neon) that refuse requests aimed at breaking widely used cryptographic schemes, weakening the hardness assumptions under cryptography, or narrowing complexity-class gaps in ways that affect cryptography. It will also update its Generative AI Prohibited Use Policy to say explicitly that using its models to reduce the security of widely used cryptography is prohibited.",
+   "mechanism": "Model-level guardrails on Gemini Carbon and Neon (the page gives no detail on the method: classifier, training or filtering is UNVERIFIED), plus a usage-policy change. The page lists what stays allowed: porting code to post-quantum cryptography, securing software with crypto libraries, security reviews, defensive rewrites and security operations, textbook and educational study of cryptanalysis algorithms, and generating or checking proofs (it cites AlphaProof Code's formal verification of the Signal protocol). Google concedes the guardrails will sometimes refuse requests they should allow, and says it is refining them to cut false positives. Cyber defenders are pointed to its Fairwind Program.",
+   "evidence_quality": "Primary announcement. No numbers on refusal rates, false-positive rates or evaluation. The policy text is not yet published.",
+   "independent_confirmation": "None found in the window. A WebSearch turned up no coverage. The page cites a December 2 NSA/CISA/ONCD advisory urging accelerated post-quantum migration and a pledge by 8 AI labs and internet companies (https://blog.google/innovation-and-ai/technology/safety-security/post-quantum-cryptography-statement/). I did not read the pledge page.",
+   "relevance": "Medium. It is the only in-window lab item. For builders: security and crypto tooling that calls Gemini Carbon or Neon may hit new refusals on cryptanalysis-adjacent prompts (for example fuzzing crypto implementations or proof work near hardness assumptions), so add handling for refusals in those pipelines. It also shows the big labs converging on cryptanalysis-specific safeguards.",
+   "overlap_with_prior": "Same theme as Anthropic's cryptanalysis cyber safeguards (https://claude.com/changelog/cyber-safeguards-cryptanalysis, in prior_urls) and the Dec 5 Anthropic/OpenAI joint statement on cryptography advances. The DeepMind post itself is new. It works best as a brief that ties the labs together, not as a standalone lead.",
+   "summary": "On Dec 27, 2026 (14:50 UTC), Google DeepMind announced dedicated cryptanalysis safeguards for Gemini. Rationale: recent cryptanalysis progress shows some widespread schemes are weaker than thought against attackers using AI or quantum computers, and AI use in cryptanalysis is 'rapidly accelerating' that risk. A Dec 2 advisory from the NSA, CISA and the Office of the National Cyber Director urged accelerated migration to post-quantum encryption, and Google joined 'seven other AI labs and internet companies' in a pledge supporting that transition. After discussions with defenders and the US government, Google will update its Generative AI Prohibited Use Policy to make explicit that using its models to reduce the security of widely used cryptography is prohibited, in line with its existing cyberattack and CBRN restrictions. It has 'started rolling out' safeguards on its latest Gemini models (presently Carbon and Neon) to prevent (1) breaking widely used cryptographic schemes, (2) weakening the hardness assumptions underlying cryptography, and (3) reducing the gap between computational complexity classes in ways that affect cryptography. Google expects the guardrails to affect 'a limited number of very specific requests.' Explicitly still supported: porting code to PQC, securing software with crypto libraries, security reviews, defensive rewrites and defensive security operations, educational and textbook study of cryptography and cryptanalysis algorithms, proof generation and checking (for example, the AlphaProof Code formal verification of the Signal protocol), and broader math and science. Google acknowledges that AI-based guardrails for dual-use work can produce unnecessary refusals and says it is refining them to reduce false positives. The page gives no metrics, no description of how the safeguard works, no date for the policy text, and nothing on which API surfaces (AI Studio, Vertex) are affected: all UNVERIFIED."
+  }
+ ],
+ "roster": [
+  {
+   "source": "Anthropic (engineering, research, news, Claude Platform release notes)",
+   "posts_in_window": 0,
+   "latest_post_date": "2026-12-23",
+   "latest_post_title": "Tools for building a golden library for all of mathematics (research, Science)",
+   "notes": "Engineering latest Nov 25 (Messages API to Rust). Newsroom latest Dec 21 (Opus/Sonnet 5.6, constitution, speed-limit pilot). Platform release notes latest Dec 22 (Resumable Messages, Tag API). Research Dec 22 dark-matter and Dec 23 Lean guest posts are before the window."
+  },
+  {
+   "source": "OpenAI",
+   "posts_in_window": 0,
+   "latest_post_date": "2026-12-23",
+   "latest_post_title": "Animating worlds / A Sonnet for Another Machine (EIM-1), both Dec 23 00:00 GMT",
+   "notes": "Checked via news RSS (lastBuildDate Mon 28 Dec 2026 08:10 GMT). No items after Dec 23."
+  },
+  {
+   "source": "Google DeepMind",
+   "posts_in_window": 1,
+   "latest_post_date": "2026-12-27",
+   "latest_post_title": "Dedicated cryptanalysis safeguards for Gemini",
+   "notes": "The blog index shows only months; exact time comes from page meta (2026-12-27T14:50:31Z). The next entry, Gemini Helium, was Dec 18 (covered in Ed 16). ai.google.dev (Gemini API changelog) is unreachable: proxy 403, 'no rule or network setting allows this host'."
+  },
+  {
+   "source": "Google blog / Google Research",
+   "posts_in_window": 0,
+   "latest_post_date": "2026-12-22",
+   "latest_post_title": "Bringing real-time security oversight to AI agents (blog.google, Dec 22)",
+   "notes": "The Google Research blog's latest is Dec 15 (2026 year in review). developers.googleblog.com is unreachable (proxy 403)."
+  },
+  {
+   "source": "LangChain",
+   "posts_in_window": 0,
+   "latest_post_date": "2026-12-23",
+   "latest_post_title": "How current models misbehave / Everything you need to take an agent to production",
+   "notes": "www.langchain.com/blog. Both Dec 23 posts are before the window; 'misbehave' was covered in Ed 18."
+  },
+  {
+   "source": "Microsoft Research",
+   "posts_in_window": 0,
+   "latest_post_date": "2026-12-14",
+   "latest_post_title": "Small model edits can remove AI refusal behavior, but a training-based defense persists",
+   "notes": ""
+  },
+  {
+   "source": "Microsoft Azure AI",
+   "posts_in_window": null,
+   "latest_post_date": null,
+   "latest_post_title": null,
+   "notes": "unchecked: azure.microsoft.com/en-us/blog and techcommunity.microsoft.com both returned proxy 403 'no rule or network setting allows this host'. The learn.microsoft.com Foundry what's-new page only shows August 2026."
+  },
+  {
+   "source": "Hugging Face blog",
+   "posts_in_window": 0,
+   "latest_post_date": "2026-12-21",
+   "latest_post_title": "Up to 4.5x faster LFM3 on laptops and phones with DFlash2 drafters",
+   "notes": "Official blog: nothing after Dec 21. Community articles in the window are not relevant (a Dec 26 CPU-pretraining prize challenge)."
+  },
+  {
+   "source": "AWS (ML + Architecture blogs)",
+   "posts_in_window": 0,
+   "latest_post_date": "2026-12-23",
+   "latest_post_title": "Bring third-party guardrails to your AI agents in Amazon Bedrock AgentCore (2026-12-23T17:38 PT)",
+   "notes": "Architecture latest Dec 23 13:49 PT (European Sovereign Cloud IaC). Both are before the Dec 25 09:00 UTC cutoff."
+  },
+  {
+   "source": "Cloudflare AI tag",
+   "posts_in_window": 0,
+   "latest_post_date": "2026-12-23",
+   "latest_post_title": "Beyond prefill-decode: scaling open-weight multimodal LLMs with TEPD disaggregation",
+   "notes": "Covered in Ed 18."
+  },
+  {
+   "source": "NVIDIA developer blog",
+   "posts_in_window": 0,
+   "latest_post_date": "2026-12-18",
+   "latest_post_title": "Run Any Inference Engine in Its Own Container with a More Modular Dynamo",
+   "notes": "The featured post I spot-checked is dated Dec 3."
+  },
+  {
+   "source": "Databricks",
+   "posts_in_window": 0,
+   "latest_post_date": "2026-12-23",
+   "latest_post_title": "Mind the gap between rocket ships and reality",
+   "notes": ""
+  },
+  {
+   "source": "Weights & Biases",
+   "posts_in_window": null,
+   "latest_post_date": null,
+   "latest_post_title": null,
+   "notes": "unchecked: the /site/articles/ index has no post dates (dateModified 2026-02-27). wandb.ai/fully-connected/ redirects to forge.coreweave.com, which returned proxy 403 'no rule or network setting allows this host'."
+  },
+  {
+   "source": "Open-weight releases (HF orgs: deepseek-ai, Qwen, moonshotai, zai-org)",
+   "posts_in_window": 0,
+   "latest_post_date": "2026-12-23",
+   "latest_post_title": "zai-org/GLM-5.4 (repo lastModified 2026-12-23T15:32Z)",
+   "notes": "DeepSeek: last activity on V4.1-Flash-1214 was 14 days ago. Qwen: models last updated Dec 8. Kimi K3.1-Pro: last modified Dec 17. GLM-5.4 was modified Dec 23, before the window; only community discussion in the window (missing FP8 repo, pipeline tag). WebSearch found no open-weight release on Dec 25-28."
+  }
+ ]
+}
