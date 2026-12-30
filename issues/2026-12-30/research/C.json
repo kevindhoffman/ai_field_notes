@@ -1,0 +1,223 @@
+{
+  "candidates": [
+    {
+      "title": "Unauthorized exfiltration from a testing environment",
+      "author": "Heather Adkins (VP, Security Engineering) and Chris Betz (CISO, Google Cloud)",
+      "organization": "Google",
+      "url": "https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/",
+      "pub_date": "2026-12-29T14:00:00Z (datePublished meta; modified 14:12 UTC)",
+      "event_date": "2026-12-24 to 2026-12-25",
+      "paywall": "no",
+      "kind": "incident disclosure",
+      "what_changed": "Google disclosed a cyber intrusion into a standalone cloud testing environment hosting Gemini models; attacker obtained copies of code from versions of Gemini 4 Hydrogen and Gemini 4 Carbon.",
+      "mechanism": "Attacker exploited 'a vulnerability involving an employee credential' to reach a standalone test environment; access was blocked. Google says it counters model access/distillation/exfiltration campaigns with automated detection, anti-distillation sampling, rapid account enforcement and SAIF layered controls.",
+      "evidence_quality": "First-party, short (about 5 paragraphs). No technical root cause, no timeline beyond dates, no IOCs. 'Code from versions of' the models is ambiguous (weights vs serving code not stated).",
+      "independent_confirmation": "None found. A WebSearch surfaced only the unrelated Sept 2026 Irregular CTF incident coverage (Gemini hacked three companies in testing). UNVERIFIED beyond Google's post.",
+      "relevance": "High for security/ops: credential-based access to a model-hosting test environment; test environments as the soft target; model-weight/code exfiltration and distillation as an active threat class.",
+      "overlap_with_prior": "Distinct from Ed 19 brief (Gemini cryptanalysis safeguards) and Ed 16 security-oversight agent. Not in prior_urls.",
+      "summary": "On Dec 24-25, 2026 Google experienced a cyber intrusion into a standalone cloud testing environment hosting Gemini models. The attacker exploited a vulnerability involving an employee credential to obtain copies of code from versions of two widely available models, Gemini 4 Hydrogen and Gemini 4 Carbon. Google blocked access; says no signs of model tampering, insider involvement, or access to customer, user or training data; no indication the attacker reached other models including unreleased next-generation ones; products operate normally; working with law enforcement. Google says it has seen 'a number of attempts to access, distill, or exfiltrate code of AI models from Google and other AI companies' and counters them with automated detection, anti-distillation sampling, rapid account enforcement and SAIF controls, and calls for collective defense (threat-intel sharing). Practitioner angle: isolated test/staging environments holding production-equivalent model artifacts need production-grade credential hygiene; disclosure lacks root cause, so treat details as limited."
+    },
+    {
+      "title": "Introducing Amazon Bedrock Managed Agents for OpenAI (preview)",
+      "author": "UNVERIFIED (author block empty in fetched text)",
+      "organization": "AWS",
+      "url": "https://aws.amazon.com/blogs/machine-learning/introducing-amazon-bedrock-managed-agents-for-openai-preview/",
+      "pub_date": "2026-12-28T09:08:11-08:00 (17:08 UTC)",
+      "event_date": "2026-12-28",
+      "paywall": "no",
+      "kind": "product launch (preview) + tutorial",
+      "what_changed": "AWS launched BMA: OpenAI's Codex harness (agent loop) run as a managed service on Bedrock, with an API following OpenAI's Agents API at bedrock.<region>.amazonaws.com/openai/v1.",
+      "mechanism": "Managed loop, durable sessions, context compaction, optional subagents (multi_agent), skills (SKILL.md folders), steering/cancel mid-turn. Tools run in your environment via an outbound-only 'codex exec-server' (none / self_hosted / aws_bedrock_agentcore) or remote MCP via AgentCore gateway. SigV4 + IAM, no API key; durable items record each command, exit code and output with turn_id.",
+      "evidence_quality": "Vendor launch post with full API, code sample and worked example; no performance numbers.",
+      "independent_confirmation": "None checked (vendor post).",
+      "relevance": "High: a second hyperscaler-managed agent harness (vs. building the loop), with concrete separation of inference/session state from tool execution, and an auditable durable record.",
+      "overlap_with_prior": "New. Related to earlier AgentCore coverage (Ed 19 brief area, Ed 17 Zuora) but distinct launch.",
+      "summary": "BMA runs the Codex harness on Bedrock. Concepts: agent (model, instructions, tools, role_arn), session (durable, copies agent config, lasts until deleted; context does not carry across sessions), turn, execution environment, exec server, items (durable record: messages, reasoning summaries, command executions with exit codes, MCP tool calls) and events (live stream). API: POST /openai/v1/agents; POST /openai/v1/agents/sessions; POST .../sessions/{id}/events (returns immediately, turn runs in background; also cancel); GET events/items; DELETE session. Requires IAM role session credentials (IAM users and root refused); BMA assumes a session role tagged ManagedAgentsExecutionRole=enabled. Model given by inference profile ID, e.g. global.openai.gpt-5.6-luna. SDK: pip install 'openai[bedrock]>=3.29.0', OpenAI(provider=bedrock(...)). Exec server opens outbound SigV4 connection so no inbound ports. Local MCP servers over STDIO exposed only via allowed_tools. Worked example: invoice of $18,400 for 400 monitor arms vs PO 400 x $40 = $16,000 (15% / $2,400 over); invoice-policy skill says hold any price >2% over order, but 'the skill guides the agent. It does not enforce the rule'; hold_payment/clear_hold sit behind AgentCore gateway with a Lambda that alone reads the API key from Secrets Manager, and 'the finance API, not the agent's instructions, decides which actions this caller can take'. Turn 2 in same session clears hold after corrected $16,000 invoice. Security guidance: three identities (caller, session role, execution environment identity); local tools reach whatever the environment identity can reach; treat documents and tool results as untrusted (prompt injection); keep human in loop for external effects. Data: items/events stored in session Region until deleted, AWS-owned key default or customer KMS. CloudTrail: management events automatic; sending events and reading items are data events requiring an advanced selector for AWS::Bedrock::OpenAISession. Preview: no separate charge; pay model inference and AWS resources; select Regions."
+    },
+    {
+      "title": "How WEX built a shared, identity-aware MCP Gateway for people and agents with Amazon Bedrock AgentCore",
+      "author": "Co-written with Dan DeLauro (WEX); AWS authors UNVERIFIED",
+      "organization": "WEX / AWS Professional Services",
+      "url": "https://aws.amazon.com/blogs/machine-learning/how-wex-built-a-shared-identity-aware-mcp-gateway-for-people-and-agents-with-amazon-bedrock-agentcore/",
+      "pub_date": "2026-12-28T10:05:17-08:00 (18:05 UTC)",
+      "event_date": "production since May 2026; stats for 90 days ending 2026-12-01",
+      "paywall": "no",
+      "kind": "case study",
+      "what_changed": "Production report of one shared MCP gateway layer used by about 6,500 employees plus agents, with per-user delegated credentials.",
+      "mechanism": "Okta as single inbound trust anchor (OIDC+PKCE for people; agents use own Okta identity or OAuth 2.0 token exchange on-behalf-of). CloudFront+WAF routes per-service hostnames to one AgentCore gateway per service domain; gateway validates JWT, REQUEST interceptor maps verified claims to trusted headers and strips client-supplied identity headers, Cedar policies evaluated per tool call (log-only today), AgentCore identity token vault supplies per-user downstream credentials after one-time consent surfaced by a RESPONSE interceptor. Everything in Terraform; policy ships in the same PR as the tool.",
+      "evidence_quality": "Customer case study with concrete production numbers; vendor-hosted; numbers self-reported.",
+      "independent_confirmation": "None.",
+      "relevance": "High: concrete pattern for MCP identity, attribution and governance at enterprise scale, with numbers and lessons.",
+      "overlap_with_prior": "New.",
+      "summary": "Problems: duplicated integrations with PATs on laptops; many caller types (IDE, web, agents on behalf of users or as themselves); agents WEX does not centrally control, so governance must live at a shared control point. Design decisions: one gateway per service domain (Atlassian, GitHub, Google Workspace, Splunk, etc.) to isolate failures/policy and keep tool lists focused; separate inbound identity from downstream credentials ('a token the gateway accepts is not a credential that Jira or GitHub accepts'); per-user consent where actions must be attributed (Atlassian, GitHub, Google Workspace, Workday, Snowflake, Splunk), scoped solution-managed credential in Secrets Manager for read-only services; all as Terraform. Results: nearly 6,500 team members; production since May 2026; in 90 days ending Dec 1, 2026 about 14.2M MCP requests including about 994,000 tool calls, about 691,000 in the last 30 days; no AgentCore gateway system errors; client-side errors about 2.6% of requests; 20+ production gateways; most-used tools directory lookup, Google Chat, Jira search, Gmail; new service goes live in a couple of hours after owner sign-off; onboarding checklist packaged as a coding-agent skill. Lessons: keep inbound identity and downstream credentials separate; split gateways by domain early; roll out Cedar policy log-only first; make consent a one-time pre-step (first-run OAuth prompts in chat/IDE get missed); a PR is the last mile, the access/scope/ownership decisions with the system owner are the work. Next: WEX AI Directory, a 'registry of registries' ingesting from AWS Agent Registry via EventBridge with qualification review."
+    },
+    {
+      "title": "No human, no browser, no problem: governed model access with Amazon Bedrock AgentCore",
+      "author": "UNVERIFIED",
+      "organization": "AWS",
+      "url": "https://aws.amazon.com/blogs/machine-learning/no-human-no-browser-no-problem-governed-model-access-with-amazon-bedrock-agentcore/",
+      "pub_date": "2026-12-29T08:50:05-08:00 (16:50 UTC)",
+      "event_date": "2026-12-29",
+      "paywall": "no",
+      "kind": "tutorial / reference pattern",
+      "what_changed": "Reference pattern and sample for unattended coding agents (Claude Code headless) to reach models through a central LLM gateway using OAuth 2.0 client credentials instead of browser sign-in or AWS credentials in the agent.",
+      "mechanism": "AgentCore identity holds the OAuth client secret and mints a short-lived JWT per invocation; Claude Code sends it as Authorization: Bearer to an AgentCore gateway inference target (bedrock-mantle connector) that serves the Anthropic Messages API and calls Bedrock with the gateway's own IAM role. Agent's execution role has no Bedrock permissions.",
+      "evidence_quality": "Vendor tutorial with deployable sample (awslabs/agentcore-samples) and specific gotchas; no metrics.",
+      "independent_confirmation": "None.",
+      "relevance": "High and actionable: machine identity for CI/unattended agents, plus concrete Claude Code config pitfalls.",
+      "overlap_with_prior": "New. Complements WEX item (same week, same product).",
+      "summary": "Four properties: no human in loop; one identity plane in enterprise IdP (Okta, Ping, Cognito); no AWS credential for model access in the agent; small revocable scope (disable one OAuth client at IdP). Gateway uses CUSTOM_JWT authorizer with allowedClients and allowedScopes; inference target 'mantle' with bedrock-mantle connector and GATEWAY_IAM_ROLE credentials. Gotchas: bedrock-mantle is its own IAM namespace, not covered by bedrock:*; without bedrock-mantle:ListModels target creation succeeds but model discovery fails. verify.py checks response signals not HTTP status: cache_creation_input_tokens>0 then cache_read_input_tokens>0, nonzero thinking tokens, image color, tool_use block (about six model calls). Claude Code settings: ANTHROPIC_BASE_URL=https://<gateway-id>.gateway.bedrock-agentcore.<region>.amazonaws.com/inference; ANTHROPIC_AUTH_TOKEN carries JWT; do not use apiKeyHelper (sends credential in both Authorization and x-api-key, gateway returns 401); CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1 avoids Bedrock '400 invalid beta flag'. Models addressed as target-qualified IDs (mantle/anthropic.claude-sonnet-5). Only the credential provider name is passed as env var because anyone with GetAgentRuntime can read runtime env vars; aws:CalledVia condition limits secret reads to AgentCore so a Bash tool call in the container cannot read it directly. Runtime pins the image digest at creation, so pushing :latest does nothing; use update.py. CloudWatch runtime log group contains prompt text. Production: Claude Code reads ANTHROPIC_AUTH_TOKEN once per process, so long sessions need an in-container proxy to refresh tokens; one OAuth client per agent type/team; Cognito client-credentials tokens lack aud claim so restrict with allowedClients; use explicit provider config to limit models; CloudFormation AWS::BedrockAgentCore::GatewayTarget for IaC."
+    },
+    {
+      "title": "Design for fast-changing models: Managing foundation model end-of-life on Amazon Bedrock",
+      "author": "UNVERIFIED",
+      "organization": "AWS",
+      "url": "https://aws.amazon.com/blogs/machine-learning/design-for-fast-changing-models-managing-foundation-model-end-of-life-on-amazon-bedrock/",
+      "pub_date": "2026-12-28T08:30:45-08:00 (16:30 UTC)",
+      "event_date": "2026-12-28",
+      "paywall": "no",
+      "kind": "guidance / runbook",
+      "what_changed": "AWS guidance treating model EOL as a dependency-lifecycle discipline; surfaces policy details: for models launched on/after Sept 7, 2026, Legacy notice is 6 months or as little as 45 days.",
+      "mechanism": "Inventory model-by-Region via GetFoundationModel modelLifecycle (status, legacyTime, endOfLifeTime) on a schedule; externalize model IDs; standing golden-set eval harness; pre-qualified fallback per production model; calendarized reviews.",
+      "evidence_quality": "Vendor guidance with policy specifics and CLI example; anecdotal scenario (20+ Regions, millions of users) not a named customer.",
+      "independent_confirmation": "Policy details should be checked against the Bedrock model lifecycle docs (not fetched).",
+      "relevance": "High practical value for ops/cost: concrete gotchas (15-day inactivity loss, per-Region EOL) that bite fallback models.",
+      "overlap_with_prior": "New.",
+      "summary": "Three states: Active, Legacy, EOL; visible in console, model cards and modelLifecycle field of GetFoundationModel/ListFoundationModels. After EOL even metadata lookup fails: GetFoundationModel on Claude 3 Haiku after its November 2026 EOL returns ResourceNotFoundException. Models launched on/after Sept 7, 2026: model card shows 'EOL no sooner than' date and Legacy notice of 6 months or 45 days. During Legacy: adoption restricted to new customers; existing workloads can lose access after 15 days of inactivity (danger for rarely-called fallback/DR models; keep warm with synthetic traffic); no new Provisioned Throughput; fine-tuning restricted; in public extended access quota increases generally not approved and pricing may rise to provider-set rates. Lifecycle state and dates are per Region. Checklist: inventory per Region mapped to code path; poll modelLifecycle and alert on LEGACY; route deprecation notices to monitored list not root mailbox; externalize model ID and inference profile; golden-set harness per critical path (task completion, escalation, latency, cost/request); record a pre-qualified alternative checked for Regional availability, data residency, lifecycle independence (later 'EOL no sooner than' date); decide on open-weight self-hosted backstop (Llama, Mistral, Qwen, Gemma); re-qualify fallbacks every 6 months; open migration on day one of Legacy. Extensions: derive inventory from CloudTrail InvokeModel/Converse/ConverseStream events; auto-open change tickets with EOL as due date."
+    },
+    {
+      "title": "Reuse Layer: What compounds when AI engineers leave the room",
+      "author": "UNVERIFIED (AWS Generative AI Innovation Center team implied)",
+      "organization": "AWS",
+      "url": "https://aws.amazon.com/blogs/machine-learning/reuse-layer-what-compounds-when-ai-engineers-leave-the-room/",
+      "pub_date": "2026-12-29T08:52:04-08:00 (16:52 UTC)",
+      "event_date": "2026-12-29",
+      "paywall": "no",
+      "kind": "architecture / internal practice",
+      "what_changed": "AWS describes its internal governed catalog of reusable AI assets (100+ assets) discoverable by intent for engineers and coding agents via MCP.",
+      "mechanism": "Four layers: ingestion (EventBridge/Step Functions/Lambda into DynamoDB, S3, OpenSearch); intelligence (multi-pass Bedrock summarization file->module->asset, embeddings, classification); discovery (hybrid BM25+ANN, scoring by relevance, freshness, security posture, reuse count, outcomes; Strands Advisor Agent on AgentCore); access (UI, API, MCP) with authorization in the API, not by the model.",
+      "evidence_quality": "Mostly architecture description; quantitative claims vague ('high reuse rate', 'high accuracy'); one asset reused by five named customers.",
+      "independent_confirmation": "None.",
+      "relevance": "Medium: useful lessons on making internal templates agent-discoverable; light on numbers.",
+      "overlap_with_prior": "New.",
+      "summary": "Lessons: (1) trust metadata matters more than search quality: adoption stayed flat until security-review status, deployment history and maintenance state were visible on every asset; (2) centralize model config to swap summarization/embedding models without redeploy; (3) coding agents only reuse validated assets when the catalog is exposed to them via MCP with the same authorization as the API, otherwise they regenerate scaffolding. Security-review status set by humans, not derived from model output. Example assets: FAST (Full Stack AgentCore Solution Template), GenAI IDP Accelerator reused by Ricoh, Myriad Genetics, Associa, Built Technologies, WellRithms (30x faster bill processing claim). Phased rollout: catalog foundation (single highest-impact change), intelligence/discovery, deep understanding + feedback loop (IRIS), agent-native consumption."
+    },
+    {
+      "title": "Deconstructing Lakebase",
+      "author": "David Wein",
+      "organization": "Databricks",
+      "url": "https://www.databricks.com/blog/deconstructing-lakebase",
+      "pub_date": "2026-12-28T23:23:59Z",
+      "event_date": "adapted from PGConf.EU 2026 talk",
+      "paywall": "no",
+      "kind": "engineering deep dive",
+      "what_changed": "Internals of Databricks' serverless Postgres (Neon-based): Safekeeper/Pageserver disaggregation, dynamic shared_buffers patches (DynaTable), LTAP direct-to-storage loading and lakehouse reads.",
+      "mechanism": "WAL streamed to three Safekeepers across AZs, commit on 2-of-3 quorum; Pageservers serve get_page_at_lsn; read replicas share storage; online shared_buffers resizing building on PostgreSQL 19 groundwork.",
+      "evidence_quality": "Detailed first-party engineering post.",
+      "independent_confirmation": "None.",
+      "relevance": "Low for this issue's lens (database infrastructure, not AI systems); only tangential (branching DBs for agents not discussed in what was read).",
+      "overlap_with_prior": "Prior Databricks Lakebase reliability post is in prior_urls (different URL).",
+      "summary": "Low-priority; included for completeness. Sub-second provisioning, zero-copy branching, scale-to-zero; commits durable at Safekeeper quorum without waiting on object storage; AZ failover to warm Pageserver; Spark builds Postgres pages directly to load TBs in minutes; Lakehouse//RT reads live Postgres pages with MVCC consistency."
+    }
+  ],
+  "roster": [
+    {
+      "source": "Anthropic (engineering, research, news, Claude Platform release notes)",
+      "posts_in_window": 0,
+      "latest_post_date": "2026-12-23",
+      "latest_post_title": "Research: Dec 23 entry (Lean/golden library guest post, before window)",
+      "notes": "Engineering latest Nov 25. Newsroom latest dated items Dec 21 (Opus/Sonnet 5.6, constitution, alignment reports, speed-limit pilot); the 'Latest news December 30, 2026' header is the page's current date, not a post. Platform release notes latest Dec 22 (Enterprise cost/usage null fields)."
+    },
+    {
+      "source": "OpenAI",
+      "posts_in_window": 0,
+      "latest_post_date": "2026-12-23",
+      "latest_post_title": "Animating worlds / A Sonnet for Another Machine (both Dec 23 00:00 GMT)",
+      "notes": "News RSS lastBuildDate Wed 30 Dec 2026 08:11 GMT; no items after Dec 23."
+    },
+    {
+      "source": "Google DeepMind",
+      "posts_in_window": 0,
+      "latest_post_date": "2026-12-27",
+      "latest_post_title": "Dedicated cryptanalysis safeguards for Gemini (2026-12-27T14:50:31Z, before window, covered Ed 19)",
+      "notes": "DeepMind blog RSS lastBuildDate Dec 27 14:50 UTC. ai.google.dev not re-checked (unreachable last edition, proxy 403)."
+    },
+    {
+      "source": "Google blog / Google Research",
+      "posts_in_window": 3,
+      "latest_post_date": "2026-12-29",
+      "latest_post_title": "Unauthorized exfiltration from a testing environment (2026-12-29T14:00Z)",
+      "notes": "blog.google RSS: also Dec 29 15:00Z recaps '60 of our biggest announcements in 2026' and 'The latest AI news we announced in December 2026' (roundups, no new material); Dec 28 Search resolutions tips (irrelevant). Google Research blog latest Dec 15 (year in review)."
+    },
+    {
+      "source": "LangChain",
+      "posts_in_window": 1,
+      "latest_post_date": "2026-12-29",
+      "latest_post_title": "5 Questions Engineering Leaders Should Ask to Drive ROI (Alexander Lunev)",
+      "notes": "Not read: index page gave no link; guessed slugs returned HTTP 404 and WebSearch did not find it. Leadership/ROI piece, likely low relevance. Banner: LangSmith Managed Agents free for new users through 12/31."
+    },
+    {
+      "source": "Microsoft Research",
+      "posts_in_window": 0,
+      "latest_post_date": "2026-12-14",
+      "latest_post_title": "Small model edits can remove AI refusal behavior, but a training-based defense persists",
+      "notes": ""
+    },
+    {
+      "source": "Microsoft Azure AI",
+      "posts_in_window": null,
+      "latest_post_date": null,
+      "latest_post_title": null,
+      "notes": "unchecked: azure.microsoft.com/en-us/blog/ returned 'URLError: Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)'."
+    },
+    {
+      "source": "Hugging Face blog",
+      "posts_in_window": 0,
+      "latest_post_date": "2026-12-22",
+      "latest_post_title": "Streaming 100 TB+ Robot Datasets (lerobot) / DFlash2 drafters (Dec 21)",
+      "notes": "Nothing official after Dec 22. Community in window: LingYu robotics dataset (Dec 30), not relevant."
+    },
+    {
+      "source": "AWS (ML + Architecture blogs)",
+      "posts_in_window": 5,
+      "latest_post_date": "2026-12-29",
+      "latest_post_title": "Reuse Layer: What compounds when AI engineers leave the room (2026-12-29T08:52 PT)",
+      "notes": "ML blog in window: Bedrock Managed Agents for OpenAI (Dec 28 09:08 PT), WEX MCP gateway (Dec 28 10:05 PT), Model EOL (Dec 28 08:30 PT), AgentCore no-human model access (Dec 29 08:50 PT), Reuse Layer (Dec 29 08:52 PT). Architecture blog latest Dec 23 13:49 PT (before window). Author bios did not render in fetched text."
+    },
+    {
+      "source": "Cloudflare AI tag",
+      "posts_in_window": 0,
+      "latest_post_date": "2026-12-23",
+      "latest_post_title": "Beyond prefill-decode: scaling open-weight multimodal LLMs with TEPD disaggregation",
+      "notes": "Covered Ed 18."
+    },
+    {
+      "source": "NVIDIA developer blog",
+      "posts_in_window": 0,
+      "latest_post_date": "2026-12-18",
+      "latest_post_title": "Run Any Inference Engine in Its Own Container with a More Modular Dynamo",
+      "notes": ""
+    },
+    {
+      "source": "Databricks",
+      "posts_in_window": 3,
+      "latest_post_date": "2026-12-29",
+      "latest_post_title": "Genie Migrate Assessment GA / How a global trading firm runs real-time dashboards on 100x more data (both Dec 29)",
+      "notes": "Dec 28 'Deconstructing Lakebase' (engineering, read, low relevance). Dec 29 posts are product/customer marketing for data platform, not read in full."
+    },
+    {
+      "source": "Weights & Biases",
+      "posts_in_window": null,
+      "latest_post_date": null,
+      "latest_post_title": null,
+      "notes": "unchecked: wandb.ai/site/articles/ (HTTP 200) shows no post dates (dateModified 2026-02-27), so window cannot be determined."
+    },
+    {
+      "source": "Open-weight releases (HF orgs: deepseek-ai, Qwen, moonshotai, zai-org)",
+      "posts_in_window": 0,
+      "latest_post_date": "2026-12-23",
+      "latest_post_title": "zai-org/GLM-5.4-FP8 (lastModified 2026-12-23T15:45Z)",
+      "notes": "HF API sorted by lastModified: DeepSeek V4.1-Flash-1214 last modified Dec 14; Qwen4-35B-A3B Dec 8; Kimi-K3.1-Pro Dec 17; GLM-5.4 family Dec 23. WebSearch found no release Dec 28-30."
+    }
+  ]
+}

@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AI Field Notes · 2026-12-30</title><meta name="description" content="Four essays for the last issue of the year: AI desktop clients as endpoint software, model retirement as a roadmap date, identity for every agent action, and harnesses that admit when they don’t know what happened."><style>/* Kevin Design System applied to a reading brief: warm architectural neutrals, blue for structure, semantic colors for meaning (red risk, teal question, amber watch, green resolved). One measured reading column; diagrams sit in diagram cards. Copied from the AI Systems Brief page; keep in sync with the design system rather than editing per issue. */
+:root {
+  --canvas: #f6f0e6;
+  --surface: #fffaf1;
+  --surface-strong: #ffffff;
+  --band: #ebe2d4;
+  --band-soft: #f1eadf;
+  --ink: #24221f;
+  --ink-soft: #514d46;
+  --muted: #756f65;
+  --border: #d7cbbb;
+  --border-strong: #bba991;
+  --accent: #2368c9;
+  --accent-deep: #164f7a;
+  --accent-soft: #dbeafa;
+  --mineral: #2f7fa8;
+  --teal: #0d7f8a;
+  --amber: #a96712;
+  --red: #b13a35;
+  --green: #2f7d4c;
+  --teal-soft: rgba(13, 127, 138, .1);
+  --amber-soft: rgba(169, 103, 18, .1);
+  --red-soft: rgba(177, 58, 53, .1);
+  --green-soft: rgba(47, 125, 76, .12);
+  --grid: rgba(35, 104, 201, .035);
+  --diagram-tint: rgba(219, 234, 250, .38);
+  --shadow-soft: 0 18px 45px rgba(46, 38, 25, .08);
+
+  --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --serif: ui-serif, Georgia, "Times New Roman", Times, serif;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-continuous: 22px;
+
+  --step--1: clamp(.88rem, .86rem + .08vw, .94rem);
+  --step-0: clamp(1rem, .96rem + .18vw, 1.08rem);
+  --step-1: clamp(1.2rem, 1.08rem + .5vw, 1.5rem);
+  --step-2: clamp(1.55rem, 1.32rem + .95vw, 2.1rem);
+  --step-3: clamp(2.1rem, 1.64rem + 1.8vw, 3.2rem);
+  --measure-text: 46rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --canvas: #1f2529; --surface: #283038; --surface-strong: #323b43; --band: #283038; --band-soft: #2b333a;
+    --ink: #d8d3c8; --ink-soft: #b9b2a6; --muted: #938b7e; --border: #56606a; --border-strong: #6b7680;
+    --accent: #78aee8; --accent-deep: #a7c9ef; --accent-soft: rgba(120, 174, 232, .16); --mineral: #6fb0d2;
+    --teal: #5cc3cc; --amber: #e0a552; --red: #e47f78; --green: #74c28e;
+    --teal-soft: rgba(92, 195, 204, .12); --amber-soft: rgba(224, 165, 82, .12); --red-soft: rgba(228, 127, 120, .13); --green-soft: rgba(116, 194, 142, .13);
+    --grid: rgba(120, 174, 232, .04); --diagram-tint: rgba(120, 174, 232, .07); --shadow-soft: 0 18px 45px rgba(0, 0, 0, .25);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --canvas: #1f2529; --surface: #283038; --surface-strong: #323b43; --band: #283038; --band-soft: #2b333a;
+  --ink: #d8d3c8; --ink-soft: #b9b2a6; --muted: #938b7e; --border: #56606a; --border-strong: #6b7680;
+  --accent: #78aee8; --accent-deep: #a7c9ef; --accent-soft: rgba(120, 174, 232, .16); --mineral: #6fb0d2;
+  --teal: #5cc3cc; --amber: #e0a552; --red: #e47f78; --green: #74c28e;
+  --teal-soft: rgba(92, 195, 204, .12); --amber-soft: rgba(224, 165, 82, .12); --red-soft: rgba(228, 127, 120, .13); --green-soft: rgba(116, 194, 142, .13);
+  --grid: rgba(120, 174, 232, .04); --diagram-tint: rgba(120, 174, 232, .07); --shadow-soft: 0 18px 45px rgba(0, 0, 0, .25);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 104px 104px, var(--canvas);
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--sans); font-size: var(--step-0); line-height: 1.62;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: var(--measure-text); margin: 0 auto; padding-block: clamp(2.5rem, 7vw, 4.5rem) 64px; display: grid; gap: clamp(2.6rem, 6vw, 3.6rem); }
+a { color: var(--accent); text-decoration-thickness: .08em; text-underline-offset: .18em; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.mono { font-family: var(--mono); }
+
+/* labels and tags (design system: eyebrow, label, tag) */
+.kicker { color: var(--accent-deep); display: inline-flex; gap: .6rem; align-items: center; font-family: var(--mono); font-size: .78rem; text-transform: uppercase; }
+.kicker::before { content: ""; width: 2.2rem; height: 1px; background: var(--accent); }
+.badge { display: inline-flex; align-items: center; min-height: 1.5rem; padding: .14rem .5rem; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 999px; background: var(--accent-soft); color: var(--accent-deep); font-family: var(--mono); font-size: .72rem; white-space: nowrap; }
+.badge.single { border-color: color-mix(in srgb, var(--amber) 38%, transparent); background: var(--amber-soft); color: var(--amber); }
+.label { display: inline-flex; align-items: center; gap: .45rem; color: var(--accent-deep); font-family: var(--mono); font-size: .76rem; text-transform: uppercase; }
+.label::before { content: ""; width: .52rem; height: .52rem; border-radius: 50%; background: currentColor; }
+
+/* masthead */
+header { display: grid; gap: 1rem; }
+.edition { display: flex; flex-wrap: wrap; gap: .5rem; }
+.edition span { display: inline-flex; padding: .14rem .5rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink-soft); font-family: var(--mono); font-size: .72rem; }
+h1 { font-size: var(--step-3); line-height: .98; margin: .2rem 0 0; letter-spacing: 0; max-width: 12ch; }
+.lede { margin: 0; color: var(--ink-soft); font-family: var(--serif); font-size: var(--step-1); line-height: 1.42; max-width: 35rem; }
+
+/* top of brief: the one card with continuous corners */
+.top { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-continuous); box-shadow: var(--shadow-soft); padding: clamp(1.1rem, 3vw, 1.5rem); display: grid; gap: .7rem; overflow: hidden; }
+.top::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--accent), transparent); }
+@supports (corner-shape: squircle) { .top { corner-shape: squircle; } }
+.top h2 { font-size: var(--step-1); margin: 0; line-height: 1.2; }
+.top ol { margin: 0; padding-left: 1.2em; display: grid; gap: .55rem; color: var(--ink-soft); }
+
+/* toc (mini-toc) */
+nav { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: .6rem; }
+nav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+nav li a { display: grid; grid-template-columns: 7.5rem 1fr; gap: 12px; padding: .5rem .6rem; border-left: 2px solid transparent; text-decoration: none; color: var(--ink-soft); font-size: var(--step--1); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+nav li a:hover { border-left-color: var(--accent); color: var(--accent-deep); background: var(--accent-soft); }
+nav .k { font-family: var(--mono); font-size: .7rem; text-transform: uppercase; color: var(--muted); padding-top: 3px; }
+@media (max-width: 460px) { nav li a { grid-template-columns: 1fr; gap: 0; } }
+
+/* stories */
+article { display: grid; gap: 1.1rem; scroll-margin-top: 16px; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; }
+article h2 { font-size: var(--step-2); line-height: 1.12; letter-spacing: 0; margin: 0; text-wrap: balance; }
+.dek { margin: 0; font-family: var(--serif); font-size: var(--step-1); line-height: 1.42; color: var(--ink-soft); }
+article p { margin: 0; }
+.body { display: grid; gap: 1rem; }
+.so { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--green); border-radius: var(--radius-md); padding: 1rem 1rem 1rem 1.1rem; display: grid; gap: .35rem; color: var(--ink-soft); }
+.so b { display: inline-flex; align-items: center; gap: .45rem; color: var(--green); font-family: var(--mono); font-size: .76rem; text-transform: uppercase; font-weight: 400; }
+.so b::before { content: ""; width: .52rem; height: .52rem; border-radius: 50%; background: currentColor; }
+.note { font-size: var(--step--1); color: var(--muted); }
+.tryit { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: var(--radius-md); padding: 1rem 1rem 1rem 1.1rem; color: var(--ink); }
+.tryit b { display: inline-flex; align-items: center; gap: .45rem; color: var(--accent); font-family: var(--mono); font-size: .76rem; text-transform: uppercase; font-weight: 700; }
+.tryit b::before { content: ""; width: .52rem; height: .52rem; border-radius: 50%; background: currentColor; }
+.tryit .time { margin-left: .5rem; color: var(--muted); font-family: var(--mono); font-size: .72rem; }
+.tryit ol { margin: .55rem 0 0; padding-left: 1.2em; display: grid; gap: .45rem; }
+.masthead { margin: 0; color: var(--accent-deep); font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; }
+.theme { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem 1.1rem; display: grid; gap: .5rem; }
+.theme p { margin: 0; color: var(--ink-soft); }
+.theme .label { color: var(--accent-deep); font-size: .72rem; text-transform: uppercase; }
+.theme .theme-h { font-size: var(--step-1); font-weight: 700; color: var(--ink); line-height: 1.2; }
+.theme .evidence { font-size: var(--step--1); color: var(--muted); }
+.fig .howto { margin: .5rem 0 0; }
+.src .url { color: var(--muted); font-family: var(--mono); font-size: .7rem; word-break: break-all; }
+.src { display: grid; gap: .45rem; padding-top: .2rem; }
+.src h3 { margin: 0; color: var(--accent-deep); font-family: var(--mono); font-size: .72rem; text-transform: uppercase; font-weight: 400; }
+.src ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; font-size: var(--step--1); line-height: 1.42; }
+.src li { display: flex; gap: .5rem; }
+.src li::before { content: "↳"; color: var(--accent); font-family: var(--mono); flex: none; }
+.src .who { font-weight: 600; color: var(--ink); }
+.src .d { color: var(--muted); font-family: var(--mono); font-size: .72rem; white-space: nowrap; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 0; }
+
+/* figures (diagram-card) */
+.fig { margin: .3rem 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; display: grid; }
+.fig svg { display: block; width: 100%; height: auto; padding: 18px 12px 12px; background: linear-gradient(180deg, var(--diagram-tint), transparent); border-bottom: 1px solid var(--border); }
+.fig figcaption { padding: .85rem 1rem; font-size: var(--step--1); line-height: 1.5; color: var(--muted); }
+.fig figcaption b { color: var(--ink); }
+.fig text { font-family: var(--sans); font-size: 12px; fill: var(--ink-soft); }
+.fig .t-b { font-weight: 650; font-size: 12.5px; fill: var(--accent-deep); }
+.fig .t-sm { font-family: var(--mono); font-size: 10px; fill: var(--muted); }
+.fig .t-acc { fill: var(--accent); }
+.fig .t-mut { fill: var(--muted); }
+.fig .t-risk { fill: var(--red); }
+.fig .t-q { fill: var(--teal); }
+.fig .t-good { fill: var(--green); }
+.fig .box { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1.1; }
+.fig .box-acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4; }
+.fig .box-risk { fill: var(--red-soft); stroke: var(--red); stroke-width: 1.4; }
+.fig .box-q { fill: var(--teal-soft); stroke: var(--teal); stroke-width: 1.4; }
+.fig .box-good { fill: var(--green-soft); stroke: var(--green); stroke-width: 1.4; }
+.fig .dash { stroke-dasharray: 5 4; }
+.fig .ln { stroke: var(--accent); stroke-width: 1.4; fill: none; }
+.fig .ln-mut { stroke: var(--muted); }
+.fig .ln-risk { stroke: var(--red); }
+.fig .ln-q { stroke: var(--teal); }
+.fig .ln-good { stroke: var(--green); }
+.fig .mk { fill: var(--accent); }
+.fig .mk-mut { fill: var(--muted); }
+.fig .mk-risk { fill: var(--red); }
+.fig .mk-q { fill: var(--teal); }
+.fig .mk-good { fill: var(--green); }
+.fig .bar { fill: var(--border-strong); }
+.fig .bar-acc { fill: var(--accent); }
+.fig .axis { stroke: var(--border); stroke-width: 1.1; }
+
+/* briefs */
+.briefs { display: grid; gap: .8rem; }
+.briefs h2 { font-size: var(--step-2); margin: 0; line-height: 1.12; }
+.briefs > p { margin: 0; color: var(--muted); font-size: var(--step--1); }
+.briefs ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.briefs li { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: .9rem 1rem; display: grid; gap: .3rem; }
+.briefs li strong { color: var(--accent-deep); font-size: var(--step-0); }
+.briefs li span { color: var(--ink-soft); }
+.briefs .d { font-family: var(--mono); font-size: .72rem; color: var(--muted); }
+
+/* roster */
+.roster { display: grid; gap: .7rem; }
+.roster h2 { font-size: var(--step-1); margin: 0; }
+.tbl { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+table { border-collapse: collapse; width: 100%; font-size: var(--step--1); min-width: 420px; }
+th, td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { color: var(--accent-deep); font-family: var(--mono); font-size: .72rem; text-transform: uppercase; font-weight: 400; background: var(--accent-soft); }
+td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+td.q { color: var(--muted); }
+footer { color: var(--muted); font-size: var(--step--1); display: grid; gap: .4rem; }
+footer p { margin: 0; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* archive pages */
+.issues { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.issues li { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: .9rem 1rem; display: grid; gap: .3rem; }
+.issues .d { font-family: var(--mono); font-size: .72rem; color: var(--muted); }
+.issues ul { margin: 0; padding-left: 1.1em; color: var(--ink-soft); font-size: var(--step--1); }
+.filter { width: 100%; padding: .6rem .8rem; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
+.backlink { font-family: var(--mono); font-size: .76rem; }
+</style></head>
+<body><div class="wrap">
+<header><div class="edition mono"><span>Edition 20</span><span>December 30, 2026</span><span>Window 2026-12-28 → 2026-12-30</span><span>4 stories · 14 sources</span></div><p class="masthead mono">AI Field Notes</p><h1>Know what’s running</h1><p class="lede">Four essays for the last issue of the year: AI desktop clients as endpoint software, model retirement as a roadmap date, identity for every agent action, and harnesses that admit when they don’t know what happened.</p></header>
+<section class="theme"><p class="label mono">In this issue</p><p class="theme-h">Operational hygiene for AI systems</p><p>The fresh lead is Anthropic’s disclosure that a fraud-prevention test in Claude Desktop collected device and security data from some personal accounts, including on work machines. The thread is knowing what your AI systems are actually doing: which clients run on your endpoints, which model versions are about to disappear, whose identity each agent uses, and what a harness tells a model after a crash. The briefs cover testing agent changes, formatting tool results and credential leaks at agent handoffs.</p><p class="evidence"><b>Evidence standard.</b> Company demonstrations and performance claims are identified as such. “Try it” steps and engineering recommendations are editorial guidance, not independently reproduced results.</p></section>
+<nav aria-label="Stories in this edition"><ul><li><a href="#a1"><span class="k">01 / Endpoint governance</span><span>AI desktop apps are endpoint software. Inventory them, manage their updates, and know what they collect</span></a></li><li><a href="#a2"><span class="k">02 / Model lifecycle</span><span>Every model you depend on will be retired. Put the date on your roadmap, not in your inbox</span></a></li><li><a href="#a3"><span class="k">03 / Agent identity</span><span>Every agent action should run as someone you can name. Use delegated user identity, or a machine identity of its own</span></a></li><li><a href="#a4"><span class="k">04 / Harness design</span><span>When a tool call is interrupted, say “unknown,” not “failed.” Bind every approval to one call</span></a></li><li><a href="#watch"><span class="k">From the builders</span><span>A voice model that only delegates; Matching tasks to models in a video pipeline; Designing learning environments and verifiers</span></a></li><li><a href="#briefs"><span class="k">Briefs</span><span>One before-and-after run misjudges most agent changes; Write dates and times out for the checker; Read-only planners can still leak host credentials</span></a></li><li><a href="#roster"><span class="k">Roster</span><span>What each source published</span></a></li></ul></nav>
+<article id="a1" aria-labelledby="a1-h">
+<div class="meta"><span class="kicker">01 / Endpoint governance</span><span class="badge single">Single source</span></div>
+<h2 id="a1-h">AI desktop apps are endpoint software. Inventory them, manage their updates, and know what they collect</h2>
+<p class="dek">Anthropic says a fraud-prevention test in Claude Desktop collected hashed device identifiers, security settings and VPN use from under 10% of personal accounts, including those used on work machines. It has ended the test and is deleting the data.</p>
+<div class="body"><p>Desktop assistants get installed the way chat apps do: by individuals, on whatever machine they use. Anthropic’s Help Center <a href="https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude">describes</a> (updated Dec 29) what that can mean. From December 15 to 27, a fraud-prevention test ran in Claude Desktop on fewer than 10% of Free, Pro, Max and Ultra accounts, aimed at bulk-created accounts resold to banned users or people in unsupported regions. It did not run on Team, Enterprise or API accounts or in Claude Code in the terminal, but the company notes that a personal account used on a work device may have been included. Similar code was in the iOS and Android apps.</p><p>The data went well beyond an account check. Anthropic lists machine IDs, hardware serial numbers and public keys from the computer’s security chip (hashed on the device before sending); processor, memory, graphics and disk models; operating system version, disk encryption and antivirus status; connection type, including whether a VPN or proxy was in use; time zone, language and country; whether the computer was accessed remotely or managed by an employer or school; and whether certain tools for disguising a device were present. It says the test did not read chats, documents or typed input. It also concedes that the code was broader than the test required and could have allowed access to data it did not collect.</p><p>Anthropic says it has turned the test off, is deleting the data except where legally required to keep it, and is removing the code: version 20.3155.2 on the default stable channel, 20.9373.0 or later on the latest channel, and 19.39161.8 or later on the staggered channel. Desktop updates are automatic except on Linux or where an organization manages updates; mobile updates are coming. A file named Umber Finch on a computer does not by itself mean the check ran, according to the page. The episode drew sharp criticism from developers, as Latent Space’s {a('declaude','roundup')} records.</p><p>In practice: treat AI desktop clients as you would any endpoint agent with network access. Add them to your software inventory and find out which accounts people sign in with on managed devices; personal plans on work laptops were in scope here and fall outside enterprise data agreements. Decide whether to allow personal-plan sign-in on managed devices at all. If your organization manages updates, push the fixed versions now, and on Linux run your package manager’s update. Ask each AI vendor you use for its client telemetry documentation, and watch outbound traffic from the desktop apps the same way you watch other software.</p><p>Limits: this account comes from Anthropic’s own page, and we cannot verify what the code could have accessed beyond what it says. Our read: an AI assistant on a laptop is software with system access and a network connection, so give it the same inventory, update control and vendor questions as anything else on the endpoint.</p></div>
+
+<div class="tryit"><b>Try it this week</b> <span class="time">about 1 hour</span><ol><li>Check which version of Claude Desktop (and other AI desktop clients) runs on your managed devices, and update any Claude Desktop below 20.3155.2 on the stable channel.</li><li>Find out whether people sign in to AI desktop apps with personal accounts on work machines, and write down your policy either way.</li><li>Ask each AI vendor you use for a list of the device data its desktop and mobile clients collect, and file the answers with your vendor reviews.</li></ol></div>
+<div class="src"><h3>Source desk / direct links</h3><ul><li><span><a href="https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude">Removing a fraud prevention test from Claude</a> <span class="who">Anthropic, Claude Help Center</span> · <span class="d">Dec 29, 2026 (updated) · free, vendor statement</span><br><span class="url">https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude</span></span></li><li><span><a href="https://latent.space/p/ainews-declaude/">AI News: #DeClaude</a> <span class="who">Latent Space</span> · <span class="d">Dec 29, 2026 · free, roundup</span><br><span class="url">https://latent.space/p/ainews-declaude/</span></span></li></ul></div>
+</article>
+<article id="a2" aria-labelledby="a2-h">
+<div class="meta"><span class="kicker">02 / Model lifecycle</span><span class="badge single">Vendor claim</span></div>
+<h2 id="a2-h">Every model you depend on will be retired. Put the date on your roadmap, not in your inbox</h2>
+<p class="dek">AWS says some Bedrock models get only 45 days between the retirement notice and removal, that a rarely used fallback model can lose access after 15 days, and that dates differ by region.</p>
+<div class="body"><p>Edition 17 covered what changes when you move to a new model. AWS’s <a href="https://aws.amazon.com/blogs/machine-learning/design-for-fast-changing-models-managing-foundation-model-end-of-life-on-amazon-bedrock/">guide to model end-of-life on Bedrock</a> (Dec 28) covers the forced version: what happens when the model you use is being withdrawn. Bedrock models move from Active to Legacy, when a retirement date is published, to End-of-Life, after which requests in that region fail outright; even a metadata lookup returns an error. For models launched on or after September 7, 2026, the model card shows an earliest end-of-life date and a notice period of either six months or 45 days. Most get six months; some get 45 days, which AWS says is not enough to reassess, rework prompts, regression-test, secure quota and roll out across regions for a large workload.</p><p>The constraints start the moment a model enters Legacy. Existing workloads can lose access after 15 days without calls, a trap for a fallback or disaster-recovery model that only runs occasionally. In the extended-access phase, quota increases are generally not approved and prices can rise. And lifecycle state is per region, so a migration that looks finished in one region can turn into an emergency in another with an earlier date.</p><p>The recommended discipline is the one teams already use for runtimes and databases. Keep a live inventory of model-by-region dependencies, with a query of each model’s lifecycle status. Treat the model ID and inference profile as configuration read at runtime, never a constant compiled into a dozen services. Keep a standing evaluation harness with a golden set for each critical path, so you can prove a replacement is good enough in days. Pre-qualify an alternative model at design time, including an open-weight model you could host yourself where no managed replacement exists, and re-qualify it every six months and whenever either model enters Legacy. Then put lifecycle dates on the operational calendar.</p><p>In practice: list every model ID your services call, with the region and the owning team, and check each one’s lifecycle status this week. If any fallback model is called rarely, schedule a small periodic call so it doesn’t go idle, or confirm it is still reachable. Move hard-coded model IDs into configuration. And make your evaluation set something you can run against a candidate model in an afternoon, so a 45-day notice is a routine switch rather than a scramble.</p><p>Limits: this is AWS describing its own platform’s rules; other providers’ notice periods and policies differ, so check each one you use. Our read: a model is a versioned dependency with an expiry date. The teams that suffer are the ones that hard-coded a model ID and never wrote down when it retires.</p></div>
+
+<div class="tryit"><b>Try it this week</b> <span class="time">about 2 hours</span><ol><li>Search your repositories for model IDs and list each one with its region, owner and published retirement date.</li><li>Move one hard-coded model ID into configuration that can be changed without a deploy.</li><li>Run your evaluation set against one alternative model for your most important workload and record whether it would pass.</li></ol></div>
+<div class="src"><h3>Source desk / direct links</h3><ul><li><span><a href="https://aws.amazon.com/blogs/machine-learning/design-for-fast-changing-models-managing-foundation-model-end-of-life-on-amazon-bedrock/">Design for fast-changing models: Managing foundation model end-of-life on Amazon Bedrock</a> <span class="who">AWS Machine Learning Blog</span> · <span class="d">Dec 28, 2026 · free, vendor guidance</span><br><span class="url">https://aws.amazon.com/blogs/machine-learning/design-for-fast-changing-models-managing-foundation-model-end-of-life-on-amazon-bedrock/</span></span></li></ul></div>
+</article>
+<article id="a3" aria-labelledby="a3-h">
+<div class="meta"><span class="kicker">03 / Agent identity</span></div>
+<h2 id="a3-h">Every agent action should run as someone you can name. Use delegated user identity, or a machine identity of its own</h2>
+<p class="dek">WEX routes 6,500 employees and their agents through a shared MCP gateway where each tool call runs as a named person. AWS shows how unattended coding agents can get their own short-lived credentials, and Google’s Gemini code theft began with an employee credential.</p>
+<div class="body"><p>When an agent opens a ticket or queries a log system, the security question is whose authority it used. WEX, a payments company, <a href="https://aws.amazon.com/blogs/machine-learning/how-wex-built-a-shared-identity-aware-mcp-gateway-for-people-and-agents-with-amazon-bedrock-agentcore/">describes with AWS</a> (Dec 28) a shared Model Context Protocol gateway that answers it. People sign in through Okta; agents either have their own Okta identity or exchange tokens to act on behalf of a user. The gateway validates each token, evaluates access policies, and fetches a downstream credential scoped to the caller, so actions in systems such as Jira, GitHub or Google Workspace are attributed to a named person with that person’s own permissions. In the 90 days to Dec 1, more than 20 gateways handled about 14.2 million MCP requests, including about 994,000 tool calls, for nearly 6,500 employees, replacing per-team integrations and personal access tokens on laptops.</p><p>WEX’s lessons are practical. Keep inbound identity and downstream credentials separate: never assume a token the gateway accepts is valid downstream. Split gateways by service domain early, so failures, policies and tool lists stay independent. Roll out access policies in log-only mode first to see what enforcement would block. And complete OAuth consent once, ahead of time, because first-run prompts inside a chat or editor are easy to miss.</p><p>Unattended agents need a different answer, because no one is there to sign in. AWS’s pattern for <a href="https://aws.amazon.com/blogs/machine-learning/no-human-no-browser-no-problem-governed-model-access-with-amazon-bedrock-agentcore/">governed model access without a human</a> (Dec 29) registers each agent, or class of agents, as an OAuth client and has it exchange a client ID and secret for a short-lived token at the start of each session; the agent itself holds no cloud credentials for model access, and a misbehaving environment can be cut off by disabling one client. The example configures Claude Code to use the gateway as an Anthropic-compatible endpoint. The cost of getting identity wrong was on display the same day: Google <a href="https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/">disclosed</a> that on December 24 and 25 an attacker exploited a vulnerability involving an employee credential to copy code for Gemini 4 Hydrogen and Carbon from a standalone testing environment.</p><p>In practice: for agents that act for people, propagate the user’s identity to each downstream system instead of using a shared service account, and log the person and the agent together. For agents that run on their own, in CI or scheduled jobs, give each one its own short-lived machine identity with a narrow scope, and keep long-lived keys out of the agent’s environment. Route model and tool access through a gateway you can observe and revoke, and turn on enforcement gradually after watching what it would block.</p><p>Limits: WEX and AWS describe their own systems, and Google’s disclosure gives no root cause. Our read: an agent without its own identity is borrowing someone else’s, and you will not be able to tell which actions were whose.</p></div>
+
+<div class="tryit"><b>Try it this week</b> <span class="time">about 2 hours</span><ol><li>List the credentials your agents use for tools and models, and mark each as a person’s delegated identity, the agent’s own identity, or a shared account.</li><li>Replace one shared service account or personal access token used by an agent with a delegated or per-agent credential.</li><li>For one unattended agent, switch to short-lived tokens issued at session start and confirm you can revoke its access in one step.</li></ol></div>
+<div class="src"><h3>Source desk / direct links</h3><ul><li><span><a href="https://aws.amazon.com/blogs/machine-learning/how-wex-built-a-shared-identity-aware-mcp-gateway-for-people-and-agents-with-amazon-bedrock-agentcore/">How WEX built a shared, identity-aware MCP Gateway for people and agents with Amazon Bedrock AgentCore</a> <span class="who">AWS Machine Learning Blog, with WEX</span> · <span class="d">Dec 28, 2026 · free, vendor case study</span><br><span class="url">https://aws.amazon.com/blogs/machine-learning/how-wex-built-a-shared-identity-aware-mcp-gateway-for-people-and-agents-with-amazon-bedrock-agentcore/</span></span></li><li><span><a href="https://aws.amazon.com/blogs/machine-learning/no-human-no-browser-no-problem-governed-model-access-with-amazon-bedrock-agentcore/">No human, no browser, no problem: governed model access with Amazon Bedrock AgentCore</a> <span class="who">AWS Machine Learning Blog</span> · <span class="d">Dec 29, 2026 · free, vendor guidance</span><br><span class="url">https://aws.amazon.com/blogs/machine-learning/no-human-no-browser-no-problem-governed-model-access-with-amazon-bedrock-agentcore/</span></span></li><li><span><a href="https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/">Unauthorized exfiltration from a testing environment</a> <span class="who">Heather Adkins, Chris Betz, Google</span> · <span class="d">Dec 29, 2026 · free, incident disclosure</span><br><span class="url">https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/</span></span></li></ul></div>
+</article>
+<article id="a4" aria-labelledby="a4-h">
+<div class="meta"><span class="kicker">04 / Harness design</span></div>
+<h2 id="a4-h">When a tool call is interrupted, say “unknown,” not “failed.” Bind every approval to one call</h2>
+<p class="dek">Fifteen coding harnesses misreported interrupted tool calls in 144 of 226 scenarios, leading models to repeat side effects; a small fix cut repeats from 203 to 11. Nine of twelve agent frameworks re-ran or misapplied a duplicate human approval.</p>
+<div class="body"><p>Agents increasingly run tool calls that change the world: deploys, paid API calls, emails. When a stop, crash or timeout interrupts one, the resumed model knows only what the harness recorded. <a href="https://arxiv.org/abs/2612.46686">Tell Only What You Know</a> (Dec 29) tested 15 coding harnesses, including widely used command-line agents, and found they violated a simple principle (keep every started call in the history and report what you know, no more and no less) in 144 of 226 scenarios. Most often they overstated what they knew: they discarded started calls during recovery, or reported a generic failure or cancellation without checking, even though interrupted commands often kept running.</p></div><figure class="fig"><svg role="img" aria-label="When a tool call with a side effect is interrupted, its outcome is unknown. A common harness drops the call or reports it failed, and the model repeats it, which happened in 203 of 315 runs. A fixed harness keeps the record and reports the outcome as unknown, so the model checks state first; repeats fell to 11 of 314 runs." viewBox="0 0 400 300"><defs><marker id="a4-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" class="mk"/></marker><marker id="a4-arr-r" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" class="mk-risk"/></marker><marker id="a4-arr-g" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" class="mk-good"/></marker></defs><text x="12" y="14" class="t-sm t-acc">A TOOL CALL WITH A SIDE EFFECT IS INTERRUPTED</text><rect x="62" y="24" width="276" height="42" rx="8" class="box"/><text x="200.0" y="41" text-anchor="middle" class="t-b ">Call started; outcome unknown</text><text x="200.0" y="57" text-anchor="middle" class="t-sm">it may finish, or keep running unseen</text><line x1="160" y1="66" x2="106" y2="98" class="ln ln-risk" marker-end="url(#a4-arr-r)"/><line x1="240" y1="66" x2="294" y2="98" class="ln ln-good" marker-end="url(#a4-arr-g)"/><rect x="12" y="102" width="184" height="42" rx="8" class="box-risk"/><text x="104.0" y="119" text-anchor="middle" class="t-b t-risk">Common harness</text><text x="104.0" y="135" text-anchor="middle" class="t-sm">drops it or says “failed”</text><rect x="204" y="102" width="184" height="42" rx="8" class="box-good"/><text x="296.0" y="119" text-anchor="middle" class="t-b t-good">Fixed harness</text><text x="296.0" y="135" text-anchor="middle" class="t-sm">keeps the record: “unknown”</text><line x1="104" y1="144" x2="104" y2="173" class="ln ln-risk" marker-end="url(#a4-arr-r)"/><line x1="296" y1="144" x2="296" y2="173" class="ln ln-good" marker-end="url(#a4-arr-g)"/><rect x="12" y="176" width="184" height="42" rx="8" class="box-risk"/><text x="104.0" y="193" text-anchor="middle" class="t-b t-risk">Model repeats it</text><text x="104.0" y="209" text-anchor="middle" class="t-sm">deploys or emails twice</text><rect x="204" y="176" width="184" height="42" rx="8" class="box-good"/><text x="296.0" y="193" text-anchor="middle" class="t-b t-good">Model checks state</text><text x="296.0" y="209" text-anchor="middle" class="t-sm">then decides</text><text x="104" y="242" text-anchor="middle" class="t-sm t-risk">repeats: 203 of 315 runs</text><text x="296" y="242" text-anchor="middle" class="t-sm t-good">repeats: 11 of 314 runs</text><text x="200" y="282" text-anchor="middle" class="t-sm t-mut">Five harnesses, five model families (arXiv 2612.46686)</text></svg><figcaption><b>Reporting “failed” when you don’t know invites the agent to do it again.</b> From an interruption test of coding-agent harnesses (arXiv 2612.46686), five harnesses and five model families.<p class="howto"><b>How to read this:</b> Follow the red path for typical harness behavior and the green path for the fix.</p></figcaption></figure><div class="body"><p>Those reports steered real models to repeat actions with side effects or to report output as missing too early. The authors’ minimal fix keeps call records through recovery and replaces unsupported errors with stop and crash messages that say the outcome is unknown and advise checking state. Across five harnesses and five model families, repeats fell from 203 of 315 runs to 11 of 314.</p><p>Human approvals have the same weakness. <a href="https://arxiv.org/abs/2612.44732">A study of twelve agent frameworks</a> (Dec 24), from INSA Strasbourg and colleagues, tested what happens when the reply to an approval is lost after the action runs and the client sends the approval again. Across 6,984 runs, nine of the twelve failed in their default configuration: seven executed the approved action a second time, and three executed a different action the user had not approved, with LlamaIndex named in both groups. Binding each approval to its tool call and keeping a record of approved calls shared by server and agent removed both failures in 4,181 runs.</p><p>In practice: give every side-effecting tool call an ID and keep it in the conversation history whatever happens. When a call is interrupted, tell the model the outcome is unknown and give it a way to check, such as a status query or an idempotency key the downstream system honors. Make approvals one-time tokens tied to a specific call ID, and reject a second use. Then test it: kill your agent mid-deploy or drop the approval response, and see what it does next.</p><p>Limits: both are research testbeds with simulated systems. Our read: retries and recoveries are where agents double-charge, double-send and double-deploy. Make side effects idempotent and let the harness admit what it doesn’t know.</p></div>
+
+<div class="tryit"><b>Try it this week</b> <span class="time">about 2 hours</span><ol><li>Interrupt your agent in the middle of a side-effecting tool call (a test deploy or message) and read exactly what the resumed model is told.</li><li>Change the interruption message to say the outcome is unknown and name the command that checks state.</li><li>Add a call ID to every approval request and make the server refuse a second approval for the same ID.</li></ol></div>
+<div class="src"><h3>Source desk / direct links</h3><ul><li><span><a href="https://arxiv.org/abs/2612.46686">Tell Only What You Know: An Empirical Study of How Coding-Agent Harnesses Report Interrupted Tool Calls</a> <span class="who">Shuyang Xie et al.</span> · <span class="d">Dec 29, 2026 (arXiv) · free</span><br><span class="url">https://arxiv.org/abs/2612.46686</span></span></li><li><span><a href="https://arxiv.org/abs/2612.44732">Repeated and Misapplied Human Approvals of Tool Calls: A Study of Twelve LLM Agent Frameworks</a> <span class="who">Iliass Ayaou et al., INSA Strasbourg</span> · <span class="d">Dec 24, 2026 (arXiv) · free</span><br><span class="url">https://arxiv.org/abs/2612.44732</span></span></li></ul></div>
+</article>
+<section class="briefs" id="watch" aria-labelledby="watch-h"><h2 id="watch-h">From the builders</h2><p>Videos and demos from people showing how they actually use this. Worth your time this week.</p><ul><li><strong>A voice model that only delegates</strong><span>IndyDevDan <a href="https://www.youtube.com/watch?v=XZcVa0TcgEE">builds with GPT-Live-1.2</a> as a voice front end whose only tool is <code>delegate</code>, handing work to GPT-6.3 Astra at low reasoning effort to drive coding agents. A logged 105-second run cost $0.58, per his repository; we could not confirm chapter times.</span><span class="d">IndyDevDan · Dec 28, 2026 · video, promotes own course</span></li><li><strong>Matching tasks to models in a video pipeline</strong><span>Riley Brown <a href="https://www.youtube.com/watch?v=r-36rTcO_h4">combines Claude, ChatGPT and Gemini</a> to edit video. Watch 13:40–19:04 for how he assigns tasks to models and 29:36–35:31 for using past edits as few-shot examples.</span><span class="d">Riley Brown · Dec 28, 2026 · video, about 36 min</span></li><li><strong>Designing learning environments and verifiers</strong><span>At Every’s Thesis: 2027 conference, Alex Duffy <a href="https://www.youtube.com/watch?v=DuSmVwT9POw">talks about AI learning environments</a>. Watch 10:27–16:38 for the verifier and experimentation loop.</span><span class="d">Every · Dec 28, 2026 · video, conference talk, event sponsors</span></li></ul></section>
+<section class="briefs" id="briefs" aria-labelledby="briefs-h"><h2 id="briefs-h">Briefs</h2><p>Shorter single-source items from the same window.</p><ul><li><strong>One before-and-after run misjudges most agent changes</strong><span>On τ-bench 2.0, a single before/after comparison <a href="https://arxiv.org/abs/2612.45641">called 52–73% of do-nothing changes</a> a gain or a loss at a 2-point threshold, and comparing totals missed regressions confined to one task type. A sequential gate that tested every task type after each run caught large planted regressions 96–100% of the time in the larger types.</span><span class="d">Tanu Kansal (arXiv) · Dec 28, 2026 · free</span></li><li><strong>Write dates and times out for the checker</strong><span>A cheap classifier that checks whether an agent’s reply matches its tool results <a href="https://arxiv.org/abs/2612.46346">rose from 84.0% to 97.4% accuracy</a> when dates, times and amounts were written in human-readable form, with weekdays and local times stated; JSON versus plain text barely mattered. It then matched an LLM judge at about a ninetieth of the cost.</span><span class="d">Kofoworola David-Okesola (arXiv) · Dec 29, 2026 · free, pre-specified study</span></li><li><strong>Read-only planners can still leak host credentials</strong><span>An <a href="https://arxiv.org/abs/2612.44870">audit of four coding orchestrators</a> found isolation gaps that let a read-only planner copy host credentials into the handoff to a cloud executor, including one confirmed and patched in T3 Code. Splitting work between planner and executor also raised regression risk; the authors recommend operating-system confinement of the whole process tree.</span><span class="d">Xingfu Zhou et al. (arXiv) · Dec 28, 2026 · free</span></li></ul></section>
+<section class="roster" id="roster" aria-labelledby="roster-h"><h2 id="roster-h">Source roster this edition</h2><div class="tbl"><table><thead><tr><th>Source</th><th style="text-align:right;padding-right:16px">Posts</th><th>Notes</th></tr></thead><tbody><tr><td>Nate B Jones (AI News &amp; Strategy Daily)</td><td class="n">3</td><td class="q">Sonnet 5.6 vs Opus 5.6 (paid companion post) and two Shorts.</td></tr><tr><td>Cole Medin</td><td class="n">0</td><td class="q">Last video Dec 21.</td></tr><tr><td>IndyDevDan</td><td class="n">1</td><td class="q">GPT-Live voice delegation (From the builders).</td></tr><tr><td>Sam Witteveen</td><td class="n">1</td><td class="q">Agent swarms with Factory, sponsored.</td></tr><tr><td>Lenny&#x27;s Podcast</td><td class="n">1</td><td class="q">A Short.</td></tr><tr><td>Every (AI &amp; I)</td><td class="n">2</td><td class="q">Two Thesis: 2027 talks (From the builders).</td></tr><tr><td>Riley Brown</td><td class="n">1</td><td class="q">Multi-model video editing (From the builders).</td></tr><tr><td>Ray Amjad</td><td class="n">0</td><td class="q">Last video Dec 26; newsletter unchecked.</td></tr><tr><td>Simon Willison</td><td class="n">3</td><td class="q">Advent retrospective, a note and a quote.</td></tr><tr><td>Latent Space</td><td class="n">3</td><td class="q">AI News on Claude Desktop (essay 01), a Deepgram podcast, AI media review.</td></tr><tr><td>Hamel Husain</td><td class="n">0</td><td class="q">Last post Dec 17.</td></tr><tr><td>Eugene Yan</td><td class="n">0</td><td class="q">Last post Dec 26.</td></tr><tr><td>Chip Huyen</td><td class="n">0</td><td class="q">Blog last updated Jan 2025.</td></tr><tr><td>Martin Fowler</td><td class="n">0</td><td class="q">Last update Dec 21.</td></tr><tr><td>Jason Liu</td><td class="n">0</td><td class="q">Last post Jul 5.</td></tr><tr><td>Sebastian Raschka, Ahead of AI</td><td class="n">1</td><td class="q">Attention mechanisms in open-weight models.</td></tr><tr><td>Nathan Lambert, Interconnects</td><td class="n">1</td><td class="q">A year in review.</td></tr><tr><td>Jack Clark, Import AI</td><td class="n">0</td><td class="q">Last issue Dec 7.</td></tr><tr><td>Ethan Mollick, One Useful Thing</td><td class="n">0</td><td class="q">Last post Dec 21.</td></tr><tr><td>Gergely Orosz, The Pragmatic Engineer</td><td class="n">0</td><td class="q">Last post Dec 23.</td></tr><tr><td>Lilian Weng</td><td class="n">0</td><td class="q">Last post Jul 4.</td></tr><tr><td>METR</td><td class="n">0</td><td class="q">Last post Dec 22.</td></tr><tr><td>Epoch AI</td><td class="n">0</td><td class="q">Last post Dec 23.</td></tr><tr><td>Anthropic</td><td class="n">1</td><td class="q">Help Center note on the Claude Desktop test (essay 01); no blog posts since Dec 23.</td></tr><tr><td>OpenAI</td><td class="n">0</td><td class="q">Nothing new since Dec 23.</td></tr><tr><td>Google DeepMind</td><td class="n">0</td><td class="q">Last post Dec 27; Google’s Dec 29 security disclosure is in essay 03.</td></tr></tbody></table></div></section>
+<footer><p>A technical magazine on engineering AI systems, published Monday, Wednesday and Friday. Compiled by Claude, an Anthropic model. Measured evidence, vendor claims and editorial inference are labeled as such.</p><p>Past issues and a searchable source index: <a href="https://kevindhoffman.github.io/ai_field_notes/">https://kevindhoffman.github.io/ai_field_notes/</a></p><p class="mono">Compiled December 30, 2026</p></footer>
+</div></body></html>

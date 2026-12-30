@@ -1,0 +1,364 @@
+{
+ "date": "2026-12-30",
+ "edition": 20,
+ "window": {
+  "start": "2026-12-28",
+  "end": "2026-12-30"
+ },
+ "title": "Know what’s running",
+ "lede": "Four essays for the last issue of the year: AI desktop clients as endpoint software, model retirement as a roadmap date, identity for every agent action, and harnesses that admit when they don’t know what happened.",
+ "theme": {
+  "heading": "Operational hygiene for AI systems",
+  "html": "The fresh lead is Anthropic’s disclosure that a fraud-prevention test in Claude Desktop collected device and security data from some personal accounts, including on work machines. The thread is knowing what your AI systems are actually doing: which clients run on your endpoints, which model versions are about to disappear, whose identity each agent uses, and what a harness tells a model after a crash. The briefs cover testing agent changes, formatting tool results and credential leaks at agent handoffs."
+ },
+ "articles": [
+  {
+   "id": "a1",
+   "kicker": "Endpoint governance",
+   "badges": [
+    "Single source"
+   ],
+   "headline": "AI desktop apps are endpoint software. Inventory them, manage their updates, and know what they collect",
+   "dek": "Anthropic says a fraud-prevention test in Claude Desktop collected hashed device identifiers, security settings and VPN use from under 10% of personal accounts, including those used on work machines. It has ended the test and is deleting the data.",
+   "paragraphs": [
+    "Desktop assistants get installed the way chat apps do: by individuals, on whatever machine they use. Anthropic’s Help Center <a href=\"https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude\">describes</a> (updated Dec 29) what that can mean. From December 15 to 27, a fraud-prevention test ran in Claude Desktop on fewer than 10% of Free, Pro, Max and Ultra accounts, aimed at bulk-created accounts resold to banned users or people in unsupported regions. It did not run on Team, Enterprise or API accounts or in Claude Code in the terminal, but the company notes that a personal account used on a work device may have been included. Similar code was in the iOS and Android apps.",
+    "The data went well beyond an account check. Anthropic lists machine IDs, hardware serial numbers and public keys from the computer’s security chip (hashed on the device before sending); processor, memory, graphics and disk models; operating system version, disk encryption and antivirus status; connection type, including whether a VPN or proxy was in use; time zone, language and country; whether the computer was accessed remotely or managed by an employer or school; and whether certain tools for disguising a device were present. It says the test did not read chats, documents or typed input. It also concedes that the code was broader than the test required and could have allowed access to data it did not collect.",
+    "Anthropic says it has turned the test off, is deleting the data except where legally required to keep it, and is removing the code: version 20.3155.2 on the default stable channel, 20.9373.0 or later on the latest channel, and 19.39161.8 or later on the staggered channel. Desktop updates are automatic except on Linux or where an organization manages updates; mobile updates are coming. A file named Umber Finch on a computer does not by itself mean the check ran, according to the page. The episode drew sharp criticism from developers, as Latent Space’s {a('declaude','roundup')} records.",
+    "In practice: treat AI desktop clients as you would any endpoint agent with network access. Add them to your software inventory and find out which accounts people sign in with on managed devices; personal plans on work laptops were in scope here and fall outside enterprise data agreements. Decide whether to allow personal-plan sign-in on managed devices at all. If your organization manages updates, push the fixed versions now, and on Linux run your package manager’s update. Ask each AI vendor you use for its client telemetry documentation, and watch outbound traffic from the desktop apps the same way you watch other software.",
+    "Limits: this account comes from Anthropic’s own page, and we cannot verify what the code could have accessed beyond what it says. Our read: an AI assistant on a laptop is software with system access and a network connection, so give it the same inventory, update control and vendor questions as anything else on the endpoint."
+   ],
+   "try_it": {
+    "time": "about 1 hour",
+    "steps": [
+     "Check which version of Claude Desktop (and other AI desktop clients) runs on your managed devices, and update any Claude Desktop below 20.3155.2 on the stable channel.",
+     "Find out whether people sign in to AI desktop apps with personal accounts on work machines, and write down your policy either way.",
+     "Ask each AI vendor you use for a list of the device data its desktop and mobile clients collect, and file the answers with your vendor reviews."
+    ]
+   },
+   "sources": [
+    {
+     "who": "Anthropic, Claude Help Center",
+     "title": "Removing a fraud prevention test from Claude",
+     "url": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
+     "date": "Dec 29, 2026 (updated)",
+     "flags": "free, vendor statement"
+    },
+    {
+     "who": "Latent Space",
+     "title": "AI News: #DeClaude",
+     "url": "https://latent.space/p/ainews-declaude/",
+     "date": "Dec 29, 2026",
+     "flags": "free, roundup"
+    }
+   ]
+  },
+  {
+   "id": "a2",
+   "kicker": "Model lifecycle",
+   "badges": [
+    "Vendor claim"
+   ],
+   "headline": "Every model you depend on will be retired. Put the date on your roadmap, not in your inbox",
+   "dek": "AWS says some Bedrock models get only 45 days between the retirement notice and removal, that a rarely used fallback model can lose access after 15 days, and that dates differ by region.",
+   "paragraphs": [
+    "Edition 17 covered what changes when you move to a new model. AWS’s <a href=\"https://aws.amazon.com/blogs/machine-learning/design-for-fast-changing-models-managing-foundation-model-end-of-life-on-amazon-bedrock/\">guide to model end-of-life on Bedrock</a> (Dec 28) covers the forced version: what happens when the model you use is being withdrawn. Bedrock models move from Active to Legacy, when a retirement date is published, to End-of-Life, after which requests in that region fail outright; even a metadata lookup returns an error. For models launched on or after September 7, 2026, the model card shows an earliest end-of-life date and a notice period of either six months or 45 days. Most get six months; some get 45 days, which AWS says is not enough to reassess, rework prompts, regression-test, secure quota and roll out across regions for a large workload.",
+    "The constraints start the moment a model enters Legacy. Existing workloads can lose access after 15 days without calls, a trap for a fallback or disaster-recovery model that only runs occasionally. In the extended-access phase, quota increases are generally not approved and prices can rise. And lifecycle state is per region, so a migration that looks finished in one region can turn into an emergency in another with an earlier date.",
+    "The recommended discipline is the one teams already use for runtimes and databases. Keep a live inventory of model-by-region dependencies, with a query of each model’s lifecycle status. Treat the model ID and inference profile as configuration read at runtime, never a constant compiled into a dozen services. Keep a standing evaluation harness with a golden set for each critical path, so you can prove a replacement is good enough in days. Pre-qualify an alternative model at design time, including an open-weight model you could host yourself where no managed replacement exists, and re-qualify it every six months and whenever either model enters Legacy. Then put lifecycle dates on the operational calendar.",
+    "In practice: list every model ID your services call, with the region and the owning team, and check each one’s lifecycle status this week. If any fallback model is called rarely, schedule a small periodic call so it doesn’t go idle, or confirm it is still reachable. Move hard-coded model IDs into configuration. And make your evaluation set something you can run against a candidate model in an afternoon, so a 45-day notice is a routine switch rather than a scramble.",
+    "Limits: this is AWS describing its own platform’s rules; other providers’ notice periods and policies differ, so check each one you use. Our read: a model is a versioned dependency with an expiry date. The teams that suffer are the ones that hard-coded a model ID and never wrote down when it retires."
+   ],
+   "try_it": {
+    "time": "about 2 hours",
+    "steps": [
+     "Search your repositories for model IDs and list each one with its region, owner and published retirement date.",
+     "Move one hard-coded model ID into configuration that can be changed without a deploy.",
+     "Run your evaluation set against one alternative model for your most important workload and record whether it would pass."
+    ]
+   },
+   "sources": [
+    {
+     "who": "AWS Machine Learning Blog",
+     "title": "Design for fast-changing models: Managing foundation model end-of-life on Amazon Bedrock",
+     "url": "https://aws.amazon.com/blogs/machine-learning/design-for-fast-changing-models-managing-foundation-model-end-of-life-on-amazon-bedrock/",
+     "date": "Dec 28, 2026",
+     "flags": "free, vendor guidance"
+    }
+   ]
+  },
+  {
+   "id": "a3",
+   "kicker": "Agent identity",
+   "headline": "Every agent action should run as someone you can name. Use delegated user identity, or a machine identity of its own",
+   "dek": "WEX routes 6,500 employees and their agents through a shared MCP gateway where each tool call runs as a named person. AWS shows how unattended coding agents can get their own short-lived credentials, and Google’s Gemini code theft began with an employee credential.",
+   "paragraphs": [
+    "When an agent opens a ticket or queries a log system, the security question is whose authority it used. WEX, a payments company, <a href=\"https://aws.amazon.com/blogs/machine-learning/how-wex-built-a-shared-identity-aware-mcp-gateway-for-people-and-agents-with-amazon-bedrock-agentcore/\">describes with AWS</a> (Dec 28) a shared Model Context Protocol gateway that answers it. People sign in through Okta; agents either have their own Okta identity or exchange tokens to act on behalf of a user. The gateway validates each token, evaluates access policies, and fetches a downstream credential scoped to the caller, so actions in systems such as Jira, GitHub or Google Workspace are attributed to a named person with that person’s own permissions. In the 90 days to Dec 1, more than 20 gateways handled about 14.2 million MCP requests, including about 994,000 tool calls, for nearly 6,500 employees, replacing per-team integrations and personal access tokens on laptops.",
+    "WEX’s lessons are practical. Keep inbound identity and downstream credentials separate: never assume a token the gateway accepts is valid downstream. Split gateways by service domain early, so failures, policies and tool lists stay independent. Roll out access policies in log-only mode first to see what enforcement would block. And complete OAuth consent once, ahead of time, because first-run prompts inside a chat or editor are easy to miss.",
+    "Unattended agents need a different answer, because no one is there to sign in. AWS’s pattern for <a href=\"https://aws.amazon.com/blogs/machine-learning/no-human-no-browser-no-problem-governed-model-access-with-amazon-bedrock-agentcore/\">governed model access without a human</a> (Dec 29) registers each agent, or class of agents, as an OAuth client and has it exchange a client ID and secret for a short-lived token at the start of each session; the agent itself holds no cloud credentials for model access, and a misbehaving environment can be cut off by disabling one client. The example configures Claude Code to use the gateway as an Anthropic-compatible endpoint. The cost of getting identity wrong was on display the same day: Google <a href=\"https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/\">disclosed</a> that on December 24 and 25 an attacker exploited a vulnerability involving an employee credential to copy code for Gemini 4 Hydrogen and Carbon from a standalone testing environment.",
+    "In practice: for agents that act for people, propagate the user’s identity to each downstream system instead of using a shared service account, and log the person and the agent together. For agents that run on their own, in CI or scheduled jobs, give each one its own short-lived machine identity with a narrow scope, and keep long-lived keys out of the agent’s environment. Route model and tool access through a gateway you can observe and revoke, and turn on enforcement gradually after watching what it would block.",
+    "Limits: WEX and AWS describe their own systems, and Google’s disclosure gives no root cause. Our read: an agent without its own identity is borrowing someone else’s, and you will not be able to tell which actions were whose."
+   ],
+   "try_it": {
+    "time": "about 2 hours",
+    "steps": [
+     "List the credentials your agents use for tools and models, and mark each as a person’s delegated identity, the agent’s own identity, or a shared account.",
+     "Replace one shared service account or personal access token used by an agent with a delegated or per-agent credential.",
+     "For one unattended agent, switch to short-lived tokens issued at session start and confirm you can revoke its access in one step."
+    ]
+   },
+   "sources": [
+    {
+     "who": "AWS Machine Learning Blog, with WEX",
+     "title": "How WEX built a shared, identity-aware MCP Gateway for people and agents with Amazon Bedrock AgentCore",
+     "url": "https://aws.amazon.com/blogs/machine-learning/how-wex-built-a-shared-identity-aware-mcp-gateway-for-people-and-agents-with-amazon-bedrock-agentcore/",
+     "date": "Dec 28, 2026",
+     "flags": "free, vendor case study"
+    },
+    {
+     "who": "AWS Machine Learning Blog",
+     "title": "No human, no browser, no problem: governed model access with Amazon Bedrock AgentCore",
+     "url": "https://aws.amazon.com/blogs/machine-learning/no-human-no-browser-no-problem-governed-model-access-with-amazon-bedrock-agentcore/",
+     "date": "Dec 29, 2026",
+     "flags": "free, vendor guidance"
+    },
+    {
+     "who": "Heather Adkins, Chris Betz, Google",
+     "title": "Unauthorized exfiltration from a testing environment",
+     "url": "https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/",
+     "date": "Dec 29, 2026",
+     "flags": "free, incident disclosure"
+    }
+   ]
+  },
+  {
+   "id": "a4",
+   "kicker": "Harness design",
+   "headline": "When a tool call is interrupted, say “unknown,” not “failed.” Bind every approval to one call",
+   "dek": "Fifteen coding harnesses misreported interrupted tool calls in 144 of 226 scenarios, leading models to repeat side effects; a small fix cut repeats from 203 to 11. Nine of twelve agent frameworks re-ran or misapplied a duplicate human approval.",
+   "paragraphs": [
+    "Agents increasingly run tool calls that change the world: deploys, paid API calls, emails. When a stop, crash or timeout interrupts one, the resumed model knows only what the harness recorded. <a href=\"https://arxiv.org/abs/2612.46686\">Tell Only What You Know</a> (Dec 29) tested 15 coding harnesses, including widely used command-line agents, and found they violated a simple principle (keep every started call in the history and report what you know, no more and no less) in 144 of 226 scenarios. Most often they overstated what they knew: they discarded started calls during recovery, or reported a generic failure or cancellation without checking, even though interrupted commands often kept running.",
+    "Those reports steered real models to repeat actions with side effects or to report output as missing too early. The authors’ minimal fix keeps call records through recovery and replaces unsupported errors with stop and crash messages that say the outcome is unknown and advise checking state. Across five harnesses and five model families, repeats fell from 203 of 315 runs to 11 of 314.",
+    "Human approvals have the same weakness. <a href=\"https://arxiv.org/abs/2612.44732\">A study of twelve agent frameworks</a> (Dec 24), from INSA Strasbourg and colleagues, tested what happens when the reply to an approval is lost after the action runs and the client sends the approval again. Across 6,984 runs, nine of the twelve failed in their default configuration: seven executed the approved action a second time, and three executed a different action the user had not approved, with LlamaIndex named in both groups. Binding each approval to its tool call and keeping a record of approved calls shared by server and agent removed both failures in 4,181 runs.",
+    "In practice: give every side-effecting tool call an ID and keep it in the conversation history whatever happens. When a call is interrupted, tell the model the outcome is unknown and give it a way to check, such as a status query or an idempotency key the downstream system honors. Make approvals one-time tokens tied to a specific call ID, and reject a second use. Then test it: kill your agent mid-deploy or drop the approval response, and see what it does next.",
+    "Limits: both are research testbeds with simulated systems. Our read: retries and recoveries are where agents double-charge, double-send and double-deploy. Make side effects idempotent and let the harness admit what it doesn’t know."
+   ],
+   "figure": {
+    "after_paragraph": 1,
+    "svg": "<svg viewBox=\"0 0 400 300\"><defs><marker id=\"a4-arr\" viewBox=\"0 0 8 8\" refX=\"7\" refY=\"4\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L8,4 L0,8 z\" class=\"mk\"/></marker><marker id=\"a4-arr-r\" viewBox=\"0 0 8 8\" refX=\"7\" refY=\"4\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L8,4 L0,8 z\" class=\"mk-risk\"/></marker><marker id=\"a4-arr-g\" viewBox=\"0 0 8 8\" refX=\"7\" refY=\"4\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L8,4 L0,8 z\" class=\"mk-good\"/></marker></defs><text x=\"12\" y=\"14\" class=\"t-sm t-acc\">A TOOL CALL WITH A SIDE EFFECT IS INTERRUPTED</text><rect x=\"62\" y=\"24\" width=\"276\" height=\"42\" rx=\"8\" class=\"box\"/><text x=\"200.0\" y=\"41\" text-anchor=\"middle\" class=\"t-b \">Call started; outcome unknown</text><text x=\"200.0\" y=\"57\" text-anchor=\"middle\" class=\"t-sm\">it may finish, or keep running unseen</text><line x1=\"160\" y1=\"66\" x2=\"106\" y2=\"98\" class=\"ln ln-risk\" marker-end=\"url(#a4-arr-r)\"/><line x1=\"240\" y1=\"66\" x2=\"294\" y2=\"98\" class=\"ln ln-good\" marker-end=\"url(#a4-arr-g)\"/><rect x=\"12\" y=\"102\" width=\"184\" height=\"42\" rx=\"8\" class=\"box-risk\"/><text x=\"104.0\" y=\"119\" text-anchor=\"middle\" class=\"t-b t-risk\">Common harness</text><text x=\"104.0\" y=\"135\" text-anchor=\"middle\" class=\"t-sm\">drops it or says “failed”</text><rect x=\"204\" y=\"102\" width=\"184\" height=\"42\" rx=\"8\" class=\"box-good\"/><text x=\"296.0\" y=\"119\" text-anchor=\"middle\" class=\"t-b t-good\">Fixed harness</text><text x=\"296.0\" y=\"135\" text-anchor=\"middle\" class=\"t-sm\">keeps the record: “unknown”</text><line x1=\"104\" y1=\"144\" x2=\"104\" y2=\"173\" class=\"ln ln-risk\" marker-end=\"url(#a4-arr-r)\"/><line x1=\"296\" y1=\"144\" x2=\"296\" y2=\"173\" class=\"ln ln-good\" marker-end=\"url(#a4-arr-g)\"/><rect x=\"12\" y=\"176\" width=\"184\" height=\"42\" rx=\"8\" class=\"box-risk\"/><text x=\"104.0\" y=\"193\" text-anchor=\"middle\" class=\"t-b t-risk\">Model repeats it</text><text x=\"104.0\" y=\"209\" text-anchor=\"middle\" class=\"t-sm\">deploys or emails twice</text><rect x=\"204\" y=\"176\" width=\"184\" height=\"42\" rx=\"8\" class=\"box-good\"/><text x=\"296.0\" y=\"193\" text-anchor=\"middle\" class=\"t-b t-good\">Model checks state</text><text x=\"296.0\" y=\"209\" text-anchor=\"middle\" class=\"t-sm\">then decides</text><text x=\"104\" y=\"242\" text-anchor=\"middle\" class=\"t-sm t-risk\">repeats: 203 of 315 runs</text><text x=\"296\" y=\"242\" text-anchor=\"middle\" class=\"t-sm t-good\">repeats: 11 of 314 runs</text><text x=\"200\" y=\"282\" text-anchor=\"middle\" class=\"t-sm t-mut\">Five harnesses, five model families (arXiv 2612.46686)</text></svg>",
+    "aria_label": "When a tool call with a side effect is interrupted, its outcome is unknown. A common harness drops the call or reports it failed, and the model repeats it, which happened in 203 of 315 runs. A fixed harness keeps the record and reports the outcome as unknown, so the model checks state first; repeats fell to 11 of 314 runs.",
+    "claim": "Reporting “failed” when you don’t know invites the agent to do it again.",
+    "caption": "From an interruption test of coding-agent harnesses (arXiv 2612.46686), five harnesses and five model families.",
+    "how_to_read": "Follow the red path for typical harness behavior and the green path for the fix.",
+    "email_description": "The diagram starts with a tool call that has a side effect and is interrupted; its outcome is unknown because it may finish or keep running unseen. On the left, in red, a common harness drops the call or reports that it failed, and the model repeats it, for example deploying or emailing twice; this happened in 203 of 315 runs. On the right, in green, a fixed harness keeps the record and reports the outcome as unknown, so the model checks state and then decides; repeats fell to 11 of 314 runs. Source: arXiv 2612.46686, five harnesses and five model families."
+   },
+   "try_it": {
+    "time": "about 2 hours",
+    "steps": [
+     "Interrupt your agent in the middle of a side-effecting tool call (a test deploy or message) and read exactly what the resumed model is told.",
+     "Change the interruption message to say the outcome is unknown and name the command that checks state.",
+     "Add a call ID to every approval request and make the server refuse a second approval for the same ID."
+    ]
+   },
+   "sources": [
+    {
+     "who": "Shuyang Xie et al.",
+     "title": "Tell Only What You Know: An Empirical Study of How Coding-Agent Harnesses Report Interrupted Tool Calls",
+     "url": "https://arxiv.org/abs/2612.46686",
+     "date": "Dec 29, 2026 (arXiv)",
+     "flags": "free"
+    },
+    {
+     "who": "Iliass Ayaou et al., INSA Strasbourg",
+     "title": "Repeated and Misapplied Human Approvals of Tool Calls: A Study of Twelve LLM Agent Frameworks",
+     "url": "https://arxiv.org/abs/2612.44732",
+     "date": "Dec 24, 2026 (arXiv)",
+     "flags": "free"
+    }
+   ]
+  }
+ ],
+ "watch": [
+  {
+   "title": "A voice model that only delegates",
+   "html": "IndyDevDan <a href=\"https://www.youtube.com/watch?v=XZcVa0TcgEE\">builds with GPT-Live-1.2</a> as a voice front end whose only tool is <code>delegate</code>, handing work to GPT-6.3 Astra at low reasoning effort to drive coding agents. A logged 105-second run cost $0.58, per his repository; we could not confirm chapter times.",
+   "who": "IndyDevDan",
+   "date": "Dec 28, 2026",
+   "flags": "video, promotes own course",
+   "url": "https://www.youtube.com/watch?v=XZcVa0TcgEE"
+  },
+  {
+   "title": "Matching tasks to models in a video pipeline",
+   "html": "Riley Brown <a href=\"https://www.youtube.com/watch?v=r-36rTcO_h4\">combines Claude, ChatGPT and Gemini</a> to edit video. Watch 13:40–19:04 for how he assigns tasks to models and 29:36–35:31 for using past edits as few-shot examples.",
+   "who": "Riley Brown",
+   "date": "Dec 28, 2026",
+   "flags": "video, about 36 min",
+   "url": "https://www.youtube.com/watch?v=r-36rTcO_h4"
+  },
+  {
+   "title": "Designing learning environments and verifiers",
+   "html": "At Every’s Thesis: 2027 conference, Alex Duffy <a href=\"https://www.youtube.com/watch?v=DuSmVwT9POw\">talks about AI learning environments</a>. Watch 10:27–16:38 for the verifier and experimentation loop.",
+   "who": "Every",
+   "date": "Dec 28, 2026",
+   "flags": "video, conference talk, event sponsors",
+   "url": "https://www.youtube.com/watch?v=DuSmVwT9POw"
+  }
+ ],
+ "briefs": [
+  {
+   "title": "One before-and-after run misjudges most agent changes",
+   "html": "On τ-bench 2.0, a single before/after comparison <a href=\"https://arxiv.org/abs/2612.45641\">called 52–73% of do-nothing changes</a> a gain or a loss at a 2-point threshold, and comparing totals missed regressions confined to one task type. A sequential gate that tested every task type after each run caught large planted regressions 96–100% of the time in the larger types.",
+   "who": "Tanu Kansal (arXiv)",
+   "date": "Dec 28, 2026",
+   "flags": "free",
+   "url": "https://arxiv.org/abs/2612.45641"
+  },
+  {
+   "title": "Write dates and times out for the checker",
+   "html": "A cheap classifier that checks whether an agent’s reply matches its tool results <a href=\"https://arxiv.org/abs/2612.46346\">rose from 84.0% to 97.4% accuracy</a> when dates, times and amounts were written in human-readable form, with weekdays and local times stated; JSON versus plain text barely mattered. It then matched an LLM judge at about a ninetieth of the cost.",
+   "who": "Kofoworola David-Okesola (arXiv)",
+   "date": "Dec 29, 2026",
+   "flags": "free, pre-specified study",
+   "url": "https://arxiv.org/abs/2612.46346"
+  },
+  {
+   "title": "Read-only planners can still leak host credentials",
+   "html": "An <a href=\"https://arxiv.org/abs/2612.44870\">audit of four coding orchestrators</a> found isolation gaps that let a read-only planner copy host credentials into the handoff to a cloud executor, including one confirmed and patched in T3 Code. Splitting work between planner and executor also raised regression risk; the authors recommend operating-system confinement of the whole process tree.",
+   "who": "Xingfu Zhou et al. (arXiv)",
+   "date": "Dec 28, 2026",
+   "flags": "free",
+   "url": "https://arxiv.org/abs/2612.44870"
+  }
+ ],
+ "research": [],
+ "roster": [
+  {
+   "source": "Nate B Jones (AI News & Strategy Daily)",
+   "posts": 3,
+   "notes": "Sonnet 5.6 vs Opus 5.6 (paid companion post) and two Shorts."
+  },
+  {
+   "source": "Cole Medin",
+   "posts": 0,
+   "notes": "Last video Dec 21."
+  },
+  {
+   "source": "IndyDevDan",
+   "posts": 1,
+   "notes": "GPT-Live voice delegation (From the builders)."
+  },
+  {
+   "source": "Sam Witteveen",
+   "posts": 1,
+   "notes": "Agent swarms with Factory, sponsored."
+  },
+  {
+   "source": "Lenny's Podcast",
+   "posts": 1,
+   "notes": "A Short."
+  },
+  {
+   "source": "Every (AI & I)",
+   "posts": 2,
+   "notes": "Two Thesis: 2027 talks (From the builders)."
+  },
+  {
+   "source": "Riley Brown",
+   "posts": 1,
+   "notes": "Multi-model video editing (From the builders)."
+  },
+  {
+   "source": "Ray Amjad",
+   "posts": 0,
+   "notes": "Last video Dec 26; newsletter unchecked."
+  },
+  {
+   "source": "Simon Willison",
+   "posts": 3,
+   "notes": "Advent retrospective, a note and a quote."
+  },
+  {
+   "source": "Latent Space",
+   "posts": 3,
+   "notes": "AI News on Claude Desktop (essay 01), a Deepgram podcast, AI media review."
+  },
+  {
+   "source": "Hamel Husain",
+   "posts": 0,
+   "notes": "Last post Dec 17."
+  },
+  {
+   "source": "Eugene Yan",
+   "posts": 0,
+   "notes": "Last post Dec 26."
+  },
+  {
+   "source": "Chip Huyen",
+   "posts": 0,
+   "notes": "Blog last updated Jan 2025."
+  },
+  {
+   "source": "Martin Fowler",
+   "posts": 0,
+   "notes": "Last update Dec 21."
+  },
+  {
+   "source": "Jason Liu",
+   "posts": 0,
+   "notes": "Last post Jul 5."
+  },
+  {
+   "source": "Sebastian Raschka, Ahead of AI",
+   "posts": 1,
+   "notes": "Attention mechanisms in open-weight models."
+  },
+  {
+   "source": "Nathan Lambert, Interconnects",
+   "posts": 1,
+   "notes": "A year in review."
+  },
+  {
+   "source": "Jack Clark, Import AI",
+   "posts": 0,
+   "notes": "Last issue Dec 7."
+  },
+  {
+   "source": "Ethan Mollick, One Useful Thing",
+   "posts": 0,
+   "notes": "Last post Dec 21."
+  },
+  {
+   "source": "Gergely Orosz, The Pragmatic Engineer",
+   "posts": 0,
+   "notes": "Last post Dec 23."
+  },
+  {
+   "source": "Lilian Weng",
+   "posts": 0,
+   "notes": "Last post Jul 4."
+  },
+  {
+   "source": "METR",
+   "posts": 0,
+   "notes": "Last post Dec 22."
+  },
+  {
+   "source": "Epoch AI",
+   "posts": 0,
+   "notes": "Last post Dec 23."
+  },
+  {
+   "source": "Anthropic",
+   "posts": 1,
+   "notes": "Help Center note on the Claude Desktop test (essay 01); no blog posts since Dec 23."
+  },
+  {
+   "source": "OpenAI",
+   "posts": 0,
+   "notes": "Nothing new since Dec 23."
+  },
+  {
+   "source": "Google DeepMind",
+   "posts": 0,
+   "notes": "Last post Dec 27; Google’s Dec 29 security disclosure is in essay 03."
+  }
+ ]
+}
