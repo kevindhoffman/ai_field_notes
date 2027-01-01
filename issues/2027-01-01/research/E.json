@@ -1,0 +1,294 @@
+{
+ "candidates": [
+  {
+   "author": "Ray Amjad",
+   "organization": "Agentic Coding School (independent)",
+   "event_date": null,
+   "paywall": "free",
+   "kind": "video",
+   "independent_confirmation": "none",
+   "overlap_with_prior": "Adjacent to Edition 20 IndyDevDan delegation item and repeated-approvals paper; new material (repo + decision inbox).",
+   "length": "about 14 min (last chapter 13:48 Outro; exact length UNVERIFIED, YouTube page not readable from this session)",
+   "short": false,
+   "sponsored": false,
+   "worth_watching": "03:49 Delegation File, 04:08 Decision Inbox, 05:03 How Work Enters, 11:13 Where It Goes Wrong, 12:55 Better Orders (roughly 03:49-13:22).",
+   "title": "How I'm Really Running Hundreds of Agents (Without Losing My Mind)",
+   "url": "https://www.youtube.com/watch?v=fxOzSLRhWig",
+   "pub_date": "2026-12-31 (15:07 UTC, channel RSS)",
+   "sponsored_note": "Says he has never accepted a sponsor; description promotes his webinar, cohort, team training and his holdco's products (Selves, Impello AI sandboxes, AgentStack).",
+   "what_changed": "Open-source 'Chief of Staff' setup (github.com/ray-amjad/chief-of-staff) for supervising many coding-agent sessions from one orchestrator session with a decision inbox.",
+   "mechanism": "A normal agent session (Claude Code terminal, Claude desktop app or Codex) given five additions: (1) it starts and checks other sessions via Slack or a terminal workspace (Herdr, Rex) and does not do the work itself; (2) a heartbeat: it wakes on a user-chosen schedule, looks at every open item and pushes stuck ones; (3) places it checks (Slack, email, Discord, just-ended meetings, or pasted text); (4) rules in delegation.md saying what it may do alone vs what needs your yes; (5) a board (board.json) where undecidable items wait beside the chat; keys 1-3 pick an answer, 4 writes your own, N next, ? help; Enter sends the answer back into the chat. In the Claude desktop app this needs a small Claude Code mod 'board-inbox' from the repo; a terminal mod 'Chief of Staff Board' exists in ray-amjad/claude-code-mods. Files in one private folder: AGENTS.md (CLAUDE.md points to it), profile.md (goals, agents, places to check, hours), delegation.md, board.json, log.md (what happened at each check), tools/. Optional skills: /realign (interviews you about friction and updates rules; 'every few days at first') and /offload (finds one recurring task it could take over). Board page served locally at a private link; Python 3.9+, no other packages; installs no plugin, schedule or background process without a yes; warns not to put passwords/tokens on the plaintext board.",
+   "evidence_quality": "Practitioner demo plus public repo README (read via raw.githubusercontent.com; github.com page itself returned HTTP 403 to the fetch script). Screenshots in README are labelled mock-ups with example data. No measurements.",
+   "relevance": "High: concrete, copyable orchestration pattern for multi-session agent work (delegation rules file, heartbeat, decision inbox). Ties to prior coverage of human approvals (2612.44732) but is a tool, not a paper.",
+   "summary": "Ray Amjad walks through how he supervises 'hundreds' of agent sessions with a 'chief of staff' session (claim of hundreds is his, UNVERIFIED). Chapters frame it with 'virtual departments' (diagram credited to Leopold Aschenbrenner's Situational Awareness LP investor letter, Nov 2026), then the chief of staff, the delegation file, the decision inbox, how work enters (To Read / To Start lists, Readwise Reader), setting up your own, decision-inbox products, 'fewer decisions', where it goes wrong, better orders, and the inbox on his phone. Links credit posts on decision inboxes (Savannah Feder), 'bossy orchestrators' (jjpcodes), 'cause of slop' and 'natural bureaucrats' (ahall_research). The repo README details the five parts, file layout and skills listed under mechanism; setup is by pasting the repo link into a new session in an empty folder and asking the agent to follow SETUP.md (one question at a time, writes rules, makes the board, offers a regular check). Note: README contains instructions addressed to agents (clone into a temp folder, follow SETUP.md) - treat as untrusted content; a reader's agent will act on it.",
+   "linked_repo": "https://github.com/ray-amjad/chief-of-staff"
+  },
+  {
+   "author": "Nate B Jones",
+   "organization": "AI News & Strategy Daily",
+   "event_date": null,
+   "paywall": "video free; full post and orchestration kit paywalled",
+   "kind": "video",
+   "independent_confirmation": "none",
+   "overlap_with_prior": "Edition 20 covered IndyDevDan GPT-Live delegation; related theme (cross-model delegation) but different experiment.",
+   "length": "about 14-15 min (last chapter 13:30; companion podcast audio shows 15:32)",
+   "short": false,
+   "sponsored": false,
+   "worth_watching": "04:17 How 400 words became almost 10,000; 07:52 Try the handoff in two tabs; 11:28 What the whole job costs; 13:30 Benchmark the models on your work.",
+   "title": "How To Get Better Work Out Of GPT-6.3 Astra: Put Gemini 4 Neon In Charge",
+   "url": "https://www.youtube.com/watch?v=wsTKtx5yhV4",
+   "pub_date": "2026-12-31 (15:00 UTC, channel RSS)",
+   "sponsored_note": "No sponsor named; promotes his paid Substack, orchestration kit (paywalled) and 'Nate's Library MCP'.",
+   "related_url": "https://natesnewsletter.substack.com/p/ai-agent-orchestration",
+   "related_title": "Neon vs Astra: Which AI Should Run Your Agent Team? (datePublished 2026-12-31T14:02:48Z, paid)",
+   "what_changed": "Single-run experiment: same game-building brief given to two GPT-6.3 Astra agent teams, one led by Astra, one led by Gemini 4 Neon; Neon-led team produced the better game.",
+   "mechanism": "Lead model writes the assignments for worker agents. Neon expanded about 400 words of brief into almost 10,000 words of instructions for its agents; the brief included 'Give me a moment in the first 30 seconds that someone watching without sound will immediately want to try.' Both teams independently put a vending machine in a train station ($500, empty machine, one year). Neon's game opened with a timed prompt ('stock before the 8:00 train'); Quick Stock spent $88 and produced eight sales and a regular within half an hour of game time. Chapters cover a 'cold coffee bug', a browser test that would not open, running the handoff in two browser tabs (Gemini and ChatGPT), T3 Code privacy/account access, whole-job cost (a more thorough manager can use more tokens), and applying it to finding a pricing problem in Gong calls.",
+   "evidence_quality": "Anecdotal n=1 comparison by the author; both games are public (loose-change-neon.vercel.app, loose-change-astra.vercel.app). No token/cost numbers in the free text.",
+   "relevance": "Medium: actionable 'manager model vs worker model' orchestration test readers can repeat; cost caveat is useful.",
+   "summary": "Nate argues the lead/orchestrator model matters more than which worker model you pick: Neon 'wiped the floor' with Astra by getting better work out of Astra than Astra got from itself. The free part of the post gives the game details (clocks 8:00 vs 7:30, train-station vending machine, 8 sales after $88 Quick Stock, a repeat customer). Paid section has the Neon instructions, eight ways to divide work, five handoff setups. Advice: try it on work you know well and count the cost of the whole job. RSS description also contains SEO filler claiming a shift 'as of February 2026' - ignore."
+  },
+  {
+   "author": "Riley Brown",
+   "organization": "",
+   "event_date": null,
+   "paywall": "free",
+   "kind": "video",
+   "independent_confirmation": "none",
+   "overlap_with_prior": "High: Edition 20 builders covered Riley Brown multi-model video editing.",
+   "length": "about 37-40 min (last chapter 35:40; exact UNVERIFIED)",
+   "short": false,
+   "sponsored": false,
+   "worth_watching": "21:14-29:43 (agent context, connecting apps, Codex from phone).",
+   "title": "How to Get Ahead of AI in 2027 (10 Things to Know)",
+   "url": "https://www.youtube.com/watch?v=e-OkRl8pPBY",
+   "pub_date": "2026-12-30 (22:36 UTC, channel RSS)",
+   "sponsored_note": "No sponsor disclosed; promotes his own product V2 (v2.video). Tools listed: Codex, Claude Code, Tella, Foqos, Composio, ScrapeCreators.",
+   "what_changed": "Year-end list video; demo of editing three clips via Codex from his phone mid-filming using his V2 tool (frame-level comments sent to Codex, compare next cut with last).",
+   "mechanism": "V2: leave a comment on one frame, send to Codex, compare cuts; teaches an agent his editing preferences. Composio to connect apps across agents; running Codex from phone.",
+   "evidence_quality": "Opinion and demo; self-promotional.",
+   "relevance": "Low-medium: overlaps Edition 20's Riley Brown multi-model video-editing item.",
+   "summary": "Ten chapters: which creators survive, which agents he uses, which software survives, skills worth learning, giving agents context (21:14), connecting apps across agents (24:25), running Codex from phone (27:02), giving away AI-built software, content factory, risk of playing safe."
+  },
+  {
+   "author": "Dan Shipper, Natalia Quintero",
+   "organization": "Every",
+   "event_date": null,
+   "paywall": "free",
+   "kind": "video",
+   "independent_confirmation": "none",
+   "overlap_with_prior": "Edition 20 used Every Thesis 2027 (Alex Duffy).",
+   "length": "about 45-50 min (last chapter 44:06; exact UNVERIFIED)",
+   "short": false,
+   "sponsored": false,
+   "worth_watching": "22:33-38:54 (Proof as benchmark, two-slice team, company agent).",
+   "title": "The Predictions I Got Completely Wrong in 2026 (and 5 I Got Right!)",
+   "url": "https://www.youtube.com/watch?v=XDD_2K6WXk4",
+   "pub_date": "2026-12-30 (14:00 UTC, channel RSS)",
+   "sponsored_note": "Promotes Every subscription; mentions Every products Monologue and Proof.",
+   "what_changed": "Retrospective scoring of Dan Shipper's January 2026 predictions: about five right, three wrong (Natalia's tally).",
+   "mechanism": "Discussion topics: agent-native software, AI subscriptions as phone data plans, a wrong Cursor prediction, knowledge workers leaving the terminal, Proof going viral/crashing and becoming an Every benchmark, 'two-slice team' (one pirate, one architect), one company agent vs personal agents for everyone, AI creating more work rather than mass unemployment.",
+   "evidence_quality": "Opinion/podcast.",
+   "relevance": "Low-medium: mostly retrospective; 34:13 company-agent point and 22:33 Proof-as-benchmark are the applied bits.",
+   "summary": "Every Podcast year-end episode. Links compound engineering guide. Chapters: 1:32 agent-native software, 9:22 subscriptions, 11:24 Cursor prediction wrong, 15:49 leaving the terminal, 22:33 Proof, 30:09 two-slice team, 34:13 one company agent, 38:54 more work not unemployment, 44:06 when Dan prefers AI writing."
+  },
+  {
+   "author": "Shane Hegde with Douglas Brundage",
+   "organization": "Every (Thesis: 2027)",
+   "event_date": null,
+   "paywall": "free",
+   "kind": "video",
+   "independent_confirmation": "none",
+   "overlap_with_prior": "Same Thesis: 2027 event series as Edition 20's Alex Duffy item.",
+   "length": "about 26-30 min (last chapter 24:53; exact UNVERIFIED)",
+   "short": false,
+   "sponsored": false,
+   "worth_watching": "02:48-08:25 (adoption blockers) if anything.",
+   "title": "Air's CEO on the Creative Work AI Won't Finish",
+   "url": "https://www.youtube.com/watch?v=Zdzbz6fCfo8",
+   "pub_date": "2026-12-31 (14:00 UTC, channel RSS)",
+   "what_changed": "Conference talk on creative-team AI adoption.",
+   "mechanism": "Not applicable; interview.",
+   "evidence_quality": "Opinion.",
+   "relevance": "Low for an engineering lens.",
+   "summary": "Chapters: 00:00 can AI automate 90% of creative work, 02:48 what holds back adoption in creative teams, 08:25 P&G ad that failed audience tests, 11:46 who wins when creative work gets faster, 18:48 creativity when anyone can generate an image, 24:53 taste."
+  },
+  {
+   "author": "Nate B Jones",
+   "organization": "AI News & Strategy Daily",
+   "event_date": null,
+   "paywall": "free",
+   "kind": "video",
+   "independent_confirmation": "none",
+   "overlap_with_prior": "none",
+   "length": "Short (under 3 min)",
+   "short": true,
+   "sponsored": false,
+   "worth_watching": "Skip.",
+   "title": "Is your AI agent a security risk?",
+   "url": "https://www.youtube.com/shorts/6OiHiZy9WbM",
+   "pub_date": "2026-12-30 (20:00 UTC, channel RSS)",
+   "what_changed": "Short on an agent that changes supplier bank account details via ticket system.",
+   "mechanism": "Description is generic SEO text: agent links ticket system to supplier records and executes changes once a ticket is verified.",
+   "evidence_quality": "Low; Short with generic description.",
+   "relevance": "Low; skip.",
+   "summary": "Short clip; description gives no specifics."
+  }
+ ],
+ "roster": [
+  {
+   "source": "Nate B Jones (AI News & Strategy Daily)",
+   "posts_in_window": 2,
+   "latest_post_date": "2026-12-31",
+   "latest_post_title": "How To Get Better Work Out Of GPT-6.3 Astra: Put Gemini 4 Neon In Charge",
+   "notes": "1 full video + 1 Short (6OiHiZy9WbM, Dec 30 20:00 UTC). Short CsP_Ae7h3UU 'Does Claude Desktop have a secret spyware module?' is 2026-12-30T02:00Z, before the Ed 20 cutoff, and the topic was covered in Ed 20. Companion Substack post paid."
+  },
+  {
+   "source": "Cole Medin",
+   "posts_in_window": 0,
+   "latest_post_date": "2026-12-21",
+   "latest_post_title": "THIS Is What Separates Great AI Agents From Bad Ones (Agent Experience)",
+   "notes": ""
+  },
+  {
+   "source": "IndyDevDan",
+   "posts_in_window": 0,
+   "latest_post_date": "2026-12-28",
+   "latest_post_title": "GPT-Live-1.2 Builds WITH Me: VIDEO Prompts with Pi, Astra, and Herdr",
+   "notes": "Used in Ed 20."
+  },
+  {
+   "source": "Sam Witteveen",
+   "posts_in_window": 0,
+   "latest_post_date": "2026-12-28",
+   "latest_post_title": "Building with Agent Swarms - Cloud & Local",
+   "notes": ""
+  },
+  {
+   "source": "Lenny's Podcast",
+   "posts_in_window": 0,
+   "latest_post_date": "2026-12-29",
+   "latest_post_title": "The Problem With 996 Hustle Culture [SHORT]",
+   "notes": "Latest three uploads are Shorts."
+  },
+  {
+   "source": "Every (AI & I)",
+   "posts_in_window": 2,
+   "latest_post_date": "2026-12-31",
+   "latest_post_title": "Air's CEO on the Creative Work AI Won't Finish",
+   "notes": "Both full episodes; Dec 30 predictions retrospective."
+  },
+  {
+   "source": "Riley Brown",
+   "posts_in_window": 1,
+   "latest_post_date": "2026-12-30",
+   "latest_post_title": "How to Get Ahead of AI in 2027 (10 Things to Know)",
+   "notes": ""
+  },
+  {
+   "source": "Ray Amjad",
+   "posts_in_window": 1,
+   "latest_post_date": "2026-12-31",
+   "latest_post_title": "How I'm Really Running Hundreds of Agents (Without Losing My Mind)",
+   "notes": "Linked repo ray-amjad/chief-of-staff read via raw.githubusercontent.com."
+  },
+  {
+   "source": "Claude Code changelog",
+   "posts_in_window": 0,
+   "latest_post_date": "2026-12-24",
+   "latest_post_title": "2.1.358",
+   "notes": "Docs page and raw CHANGELOG.md on GitHub both top out at 2.1.358 (Dec 24). 2.1.354 (Dec 21) added Opus/Sonnet 5.6."
+  },
+  {
+   "source": "Claude platform release notes",
+   "posts_in_window": 0,
+   "latest_post_date": "2026-12-22",
+   "latest_post_title": "Dec 22: cost report nulls, Claude Tag API credentials/domains, Resumable Messages beta",
+   "notes": ""
+  },
+  {
+   "source": "Cursor changelog",
+   "posts_in_window": 0,
+   "latest_post_date": "2026-12-07",
+   "latest_post_title": "Multiplayer Agents Everywhere you Work",
+   "notes": "Already in prior_urls."
+  },
+  {
+   "source": "GitHub Copilot and GitHub changelog",
+   "posts_in_window": null,
+   "latest_post_date": null,
+   "latest_post_title": null,
+   "notes": "unchecked: fetch ERROR URLError Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host) - github.blog redirects to blog.github.com; WebFetch: getaddrinfo ENOTFOUND blog.github.com. WebSearch found no Dec 30/31 entries (index lags, not conclusive)."
+  },
+  {
+   "source": "OpenAI API changelog",
+   "posts_in_window": null,
+   "latest_post_date": null,
+   "latest_post_title": null,
+   "notes": "unchecked: platform.openai.com 403 via proxy, redirects to developers.openai.com (WebFetch: getaddrinfo ENOTFOUND developers.openai.com). Fallback openai.com/news/rss.xml read OK: newest item Dec 23 2026 ('Animating worlds'), nothing in window."
+  },
+  {
+   "source": "Gemini API changelog",
+   "posts_in_window": null,
+   "latest_post_date": null,
+   "latest_post_title": null,
+   "notes": "unchecked: ai.google.dev 403 via proxy, redirects to aistudio.google.com (WebFetch: getaddrinfo ENOTFOUND aistudio.google.com). WebSearch found no Dec 30 entry (not conclusive)."
+  }
+ ],
+ "builders_rotating_pass": [
+  {
+   "source": "Mckay Wrigley (@realmckaywrigley)",
+   "posts_in_window": 0,
+   "latest_post_date": "2025-07-09"
+  },
+  {
+   "source": "AI Jason (@AIJasonZ, resolved)",
+   "posts_in_window": 0
+  },
+  {
+   "source": "Theo (@t3dotgg)",
+   "posts_in_window": 0,
+   "notes": "handle resolved to a channel titled oddly; handle UNVERIFIED as Theo's"
+  },
+  {
+   "source": "Fireship (@Fireship)",
+   "posts_in_window": 0
+  },
+  {
+   "source": "Andrej Karpathy (@AndrejKarpathy)",
+   "posts_in_window": 0
+  },
+  {
+   "source": "All About AI (@AllAboutAI)",
+   "posts_in_window": 0
+  },
+  {
+   "source": "Matthew Berman (@matthew_berman)",
+   "posts_in_window": 0
+  },
+  {
+   "source": "Wes Roth (@WesRoth)",
+   "posts_in_window": 1,
+   "notes": "2026-12-30 'did someone just STEAL Gemini 4...?' https://www.youtube.com/watch?v=nawYK1_mJ4g - Google says attacker got 'copies of code' from Gemini 4 Hydrogen/Carbon; asks whether weights were taken. Discovery only; Gemini 4 exfiltration already covered in Ed 20 - go to Google statement / Alphabet SEC filing if anything new."
+  },
+  {
+   "source": "AI Explained (@aiexplained-official)",
+   "posts_in_window": 0
+  },
+  {
+   "source": "Jeff Su (@JeffSu)",
+   "posts_in_window": 1,
+   "notes": "Short only: 'Fixing Company Culture Isn't Just the CEO's Job' (Dec 31); skip."
+  },
+  {
+   "source": "Tina Huang (@TinaHuang1)",
+   "posts_in_window": 0
+  },
+  {
+   "source": "Riley Goodside",
+   "posts_in_window": null,
+   "notes": "unchecked (no YouTube handle; discovery only)"
+  }
+ ],
+ "changelog_entries_in_window": [],
+ "notes": "Video lengths UNVERIFIED: youtube.com watch pages redirect to google.com (blocked); lengths estimated from last chapter timestamp. Full descriptions read from channel RSS via fieldnotes.py fetch."
+}

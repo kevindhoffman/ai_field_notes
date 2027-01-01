@@ -1,0 +1,157 @@
+{
+ "candidates": [
+  {
+   "title": "unkernel (link-blog entry): a real Linux kernel compiled to WebAssembly, as a sandbox for agent/server code",
+   "author": "Simon Willison",
+   "organization": "simonwillison.net (about Pooya Parsa's unkernel project)",
+   "url": "https://simonwillison.net/2026/Dec/31/unkernel/",
+   "pub_date": "2026-12-31 (posted 11:47 pm per day archive)",
+   "event_date": "project launched November 2026 (per Simon; UNVERIFIED primary)",
+   "paywall": "none",
+   "kind": "link-blog / tool",
+   "what_changed": "Simon flags unkernel, 'a real Linux kernel, compiled to WebAssembly' by Pooya Parsa (Nitro/H3/UnJS maintainer), plus unkernel-rs Rust/Python package running Linux 7.x micro-VMs on Wasmtime.",
+   "mechanism": "Unlike v86 (which emulates a whole computer), unkernel runs the kernel as native WASM and handles syscalls directly, so it is smaller/faster. unkernel-rs wraps it for Python/Rust using Wasmtime. computerplease (Steve Faulkner) uses unkernel to run very cheap full Linux machines inside Cloudflare Durable Objects.",
+   "evidence_quality": "Author hands-on: ran `uv run --with unkernel-rs python -c 'import unkernel_rs; print(unkernel_rs.Vm().shell(\"uname -a\").stdout_text)'` and got 'Linux unkernel 7.3.4+ ... aarch64 Linux'. No benchmarks, no security analysis of isolation.",
+   "independent_confirmation": "None. GitHub repos (github.com/pithings/unkernel, NJannasch/unkernel-rs, southpolesteve/computerplease) returned HTTP 403 to our fetcher; not verified.",
+   "relevance": "Medium-high: cheap, embeddable sandboxes for running agent-generated code (server-side and in browser). Actionable one-liner to try. Caveat: maturity and isolation guarantees unassessed.",
+   "overlap_with_prior": "Sandboxing theme touched before (simonwillison.net/2026/Nov/17/external-sandboxes-for-coding-agents/ in prior_urls); this project is new.",
+   "summary": "On Dec 31 Simon Willison linked unkernel, which describes itself as 'a real Linux kernel, compiled to WebAssembly', from Pooya Parsa. Simon contrasts it with v86, which emulates an entire computer; unkernel instead compiles the kernel to WASM so syscalls are handled directly by the kernel running as native WASM, which he says is smaller and faster. It launched in November and is seeing a flurry of activity. It works in the browser, and Simon is most interested in it as 'a robust sandbox for server-side code'. unkernel-rs (by NJannasch) offers Rust and Python packages for running Linux 7.x micro-VMs with Wasmtime as the engine; Simon's uv one-liner booted a VM and ran `uname -a`, returning 'Linux unkernel 7.3.4+ #603f80190af8 SMP Mon Nov 30 11:42:45 UTC 2026 aarch64 Linux'. He found it via computerplease by Steve Faulkner, which uses unkernel to run extremely cheap full Linux machines inside Cloudflare Durable Objects. No performance numbers, threat model, or escape analysis given. Primary GitHub pages not verified (403). Possible brief: 'a WASM Linux micro-VM you can pip/uv install for sandboxing agent tool calls' with caveat that isolation is unaudited."
+  },
+  {
+   "title": "Grok 5 and River-1-Base",
+   "author": "Simon Willison",
+   "organization": "simonwillison.net (about SpaceX Super Intelligence and River)",
+   "url": "https://simonwillison.net/2026/Dec/31/grok-5-river-1/",
+   "pub_date": "2026-12-31 (posted 11:33 pm)",
+   "event_date": "2026-12-31 (both releases)",
+   "paywall": "none",
+   "kind": "analysis / model release roundup",
+   "what_changed": "SpaceXSI released Grok 5 (beta); ex-xAI co-founder Igor Babuschkin's River released River-1-Base, a 2.66T-parameter open-weight base model, both with unusual training-compute disclosure.",
+   "mechanism": "Grok 5 (quoting SpaceXSI): 1.8T-parameter looped transformer trained on 100T tokens, first model on their new C++ stack, 220,000 NVIDIA GPUs for 11 days; median GB300 NVL72 rack ran at 86% of its 136 kW rated power (next model at 91%). River-1-Base: '2.66T-parameter open-weight model (52.8B active, 1M context)', built by a team of 4 in ~60 days on GB300s, ~1.38M GB300 GPU-hours, ~$7.5M all-in at $5.45/hr (~$6M at steady state); 5.32 TB on Hugging Face; license requires downstream models to carry 'River' in the name.",
+   "evidence_quality": "Secondary summary quoting vendor announcements; Artificial Analysis score cited (60, +25 over Grok 4.7, equal to Gemini 4 Neon). Simon tried Grok-5 beta in Grok Build for his pelican SVG test only; has not tried River-1.",
+   "independent_confirmation": "River-1-Base Hugging Face model card (https://huggingface.co/riverai-org/River-1-Base) fetched and confirms 2.66T total / 52.8B active (50.4x sparsity), native 1M context, 15.42T training tokens, MoE with 1,536 routed experts (top-16) + 2 shared, 62 layers (46 local SWA + 16 global projected-MLA), 254 safetensors shards 5.32 TB BF16, base model not instruction-tuned, evaluations run with NVFP4/MXFP8 selective low-precision forward. Model card publish date not shown on page (UNVERIFIED). spacexsi.com and river.ai blocked by our network proxy (403), so Grok 5 specs are UNVERIFIED at primary.",
+   "relevance": "Medium: model choice / cost for builders; River is an open-weight option (base only, huge: 5.32 TB). Training-transparency angle. Less directly actionable this week.",
+   "overlap_with_prior": "New. Grok 4.x and Gemini 4 Neon mentioned in earlier issues only as context.",
+   "summary": "Simon's year-end post covers two last-day releases. Grok 5 from SpaceX Super Intelligence (renamed from SpaceXSI; ToS change Oct 12): SpaceXSI claims it exceeds all public models on internal SpaceX/Tesla engineering benchmarks; Artificial Analysis scores it 60, tying Gemini 4 Neon and just behind OpenAI's and Anthropic's best, 25 points above Grok 4.7. SpaceXSI disclosed it is a 1.8T-parameter looped transformer trained on 100T tokens, the first on a new C++ stack, trained on 220,000 NVIDIA GPUs in 11 days, and that median GB300 NVL72 rack draw was 86% of the 136 kW rating (next model already at 91%). Simon got beta access in Grok Build (pelican SVG transcript). River-1-Base from River (CEO Igor Babuschkin, xAI co-founder) is a 2.66T-parameter open-weight MoE, 52.8B active, 1M context, built by 4 people in ~60 days; ~1.38M GB300 GPU-hours, ~$7.5M at $5.45/hr. Weights are 5.32 TB on Hugging Face under a license requiring 'River' in derivative names. The HF model card confirms the architecture (1,536 experts top-16, 15.42T tokens, hybrid SWA + projected-MLA attention, 'Engram' conditional memory layers, NVFP4/MXFP8 eval contract) and that it is a base model, not chat-tuned. Simon is waiting for an OpenRouter/instruct version. Angle: rare compute transparency from both a closed and an open lab."
+  },
+  {
+   "title": "AINews: Grok 5 beats Neon, puts SpaceXSI back on the frontier: #3 overall, #1 in knowledge work and AI research",
+   "author": "swyx",
+   "organization": "Latent Space (AI News)",
+   "url": "https://latent.space/p/ainews-grok-5/",
+   "pub_date": "2027-01-01T02:03:22Z (datePublished 2026-12-31T18:03:22-08:00)",
+   "event_date": "2026-12-31",
+   "paywall": "none",
+   "kind": "news roundup / analysis",
+   "what_changed": "Aggregates independent benchmarks and pricing for Grok 5 beta and argues part of its FrontierRSI lead comes from Claude refusing AI-research tasks.",
+   "mechanism": "Reported specs: 500K context; effort tiers low/medium/high/max; pricing <=256K: $2.00 in / $0.20 cached / $6.00 out per 1M; >256K: $4/$0.40/$12; 90% cache discount (up from 75% on Grok 4.7). A 3.6T looped successor is 35% through an 18-day pretrain (per Musk). Benchmarks: SemiAnalysis GDPx 29.9% (from 3.9%), just ahead of GPT-6.3 Astra 29.3% at $51 vs $118/task; Claude Opus 5.6 33.7% at $48; GPT-Ada 33.6%. Mercor APEX-Agents 1.1: 84% vs Gemini 4 Carbon 84.2%. FrontierRSI (24 AI-research tasks): Grok 5 83.44/150, Astra 80.41, Opus 5.6 63.45, Gemini 4 Neon 53.76; Grok beat Astra by 36 points on GPU kernels (9 of 24 tasks). AA Index 60 at high and max; high matches max at 57% lower cost per task ($2.98 vs $6.97). Terminal-Bench 4.1 68% (from 25%), Terminal-Bench-Science 79% (from 13%), AA-Omniscience 6% hallucination rate, AA-Briefcase #1 at 1822 Elo.",
+   "evidence_quality": "Secondary aggregation of tweets from Artificial Analysis, SemiAnalysis, Mercor, Harvey; analyst compute/margin estimates (teortaxesTex: ~1.3e26 FLOPs, ~$1.50/1M output breakeven, 60%+ gross margin) explicitly flagged as unofficial.",
+   "independent_confirmation": "Multiple third-party benchmark orgs cited, but none fetched by us; primary spacexsi.com blocked (403). UNVERIFIED at primary.",
+   "relevance": "Medium: model selection and cost (high effort = max score at 57% less cost is actionable for effort-tier tuning); refusal-affected benchmark point is a useful eval-methodology caution (FrontierRSI: would Grok still win if the four tasks Claude refused were dropped?).",
+   "overlap_with_prior": "#DeClaude covered in Edition 20 (latent.space/p/ainews-declaude/); this advances it with a benchmark-refusal angle. Same event as Simon's Grok 5 post.",
+   "summary": "Latent Space's Dec 31 AINews (published 02:03 UTC Jan 1) says Grok 4 was poorly received, the Cursor brand was retired for Grok Build, and the new pretrain started Dec 12. Grok 5 is in request-only early beta; thousands of SpaceX staff dogfooded it over the holidays. Independent evals: AA Intelligence Index 60 (+25 vs Grok 4.7), tying Gemini 4 Neon; across effort tiers 20-26 points higher than Grok 4.7 at 52-89% lower cost per task; high effort equals max at $2.98 vs $6.97 per task. GDPx 29.9% (#3; Opus 5.6 leads at 33.7% for $48/task; Astra 29.3% at $118). APEX-Agents 1.1 84% (Gemini 4 Carbon 84.2%). FrontierRSI #1 83.44/150 vs Astra 80.41, Opus 5.6 63.45, Neon 53.76, with the GPU-kernel category (9 of 24 tasks) decisive. swyx asks how much of Opus's deficit is refusals: Anthropic had said it would block pretraining research on the new Opus and route such requests to an older model in its apps; the subtitle asks whether Grok would still win without the four tasks Claude refused. Pricing $2/$0.20/$6 per 1M (<=256K), doubling above 256K; 500K context; 90% cache discount. SpaceXSI markets it as not restricted on cyber, biomedical, or AI research. Analyst estimates (unofficial): ~220K GB300, >25% BF16 MFU, ~11 days, ~100T tokens, ~150B unique active params. Takeaway for readers: when comparing models on your tasks, separate refusals from failures; effort tier 'high' may equal 'max' at half the cost."
+  },
+  {
+   "title": "AINews: Alibaba ships Qwen Image 3.5 and Qwen Audio 4 (no longer open) -- plus reported Opus 5.6 ZDR rollback, Claude sandbox HTTPS inspection, harness items",
+   "author": "swyx",
+   "organization": "Latent Space (AI News)",
+   "url": "https://latent.space/p/ainews-alibaba-ships-the-3-image-model-and-the-1-tts-model-qwen-image-3-5-and-qwen-audio-4-but-no-lo/",
+   "pub_date": "2026-12-31T06:33:49Z (datePublished 2026-12-30T22:33:49-08:00)",
+   "event_date": "2026-12-30",
+   "paywall": "none",
+   "kind": "news roundup",
+   "what_changed": "Headline: Qwen Image 3.5 (#3 image model per AA) and Qwen Audio 4 TTS (#1 per AA), not open-weight. Recap also reports (from tweets) Anthropic ending broad zero-data-retention for Claude Opus 5.6, additional Claude Desktop fingerprinting (Sift, 'Glistening Summit'), and several agent-infrastructure items.",
+   "mechanism": "ZDR claim (@choblin29): ZDR orgs get HTTP 400 on direct API and 403 on Google Cloud for Opus 5.6 unless they get an individual exception or accept 30-day prompt/output logging (up to 2 years for safety-flagged prompts, safety scores kept 7 years); Palantir blocks Anthropic models lacking ZDR. Sandbox claim (@lahmish): Claude Chat's code sandbox decrypts outbound HTTPS via an Anthropic proxy, cannot be disabled on Enterprise, exposing credentials like AWS tokens in plaintext. Infra: in-house Firecracker microVM sandboxes on bare-metal EC2 booting from filesystem snapshots cut latency 38% and cost ~65% (10k+ sandboxes/10 min; @MaorShlomo). Hugging Face Harness Leaderboard Lite: ~$65 per harness, public trajectories, sealed fake-model checks; ties graduate to full 195-task x 3-attempt eval. Papers cited: 2612.45484 (training-free routing over 1,289 sub-agents: retrieval -> cross-encoder rerank -> LLM select; Haiku 4.5 matches Opus 4.8 routing at ~8% cost if shortlist 100-200; at 1,000 candidates Haiku recall 65%); 2612.41716 (Solo or Spawn: 15 CI-repair tasks across Claude Code, Codex CLI, Qoder CLI; an alternative strategy cut time or cost >=50% on some task for every system; spawning subagents clearly helped on 1 of 3 tasks under fixed CPU). Perplexity CLI `perplexity --from claude` imports Claude Code/Codex sessions. Cherry production CI code review: Kimi K3.2 Flash on Modal $0.036 vs Sonnet 5.6 $0.25 per review, Terminal-Bench 60.6 vs 67.9.",
+   "evidence_quality": "Low for the ZDR and sandbox-proxy claims: single social posts summarized by an aggregator; no Anthropic primary source seen. Paper items are arXiv-backed (verify at arxiv.org/abs). Qwen rankings from Arena/AA.",
+   "independent_confirmation": "None for ZDR/sandbox claims (UNVERIFIED). Recommend the labs/changelog slice check Anthropic platform release notes and ZDR docs before any use.",
+   "relevance": "High IF the ZDR change is confirmed (compliance-relevant: API calls to Opus 5.6 failing with 400/403 for ZDR orgs). Harness Leaderboard Lite and routing/delegation papers are actionable evals/orchestration items. Qwen images/TTS low for this lens.",
+   "overlap_with_prior": "2612.46686 (interrupted tool calls) also cited here but was an Edition 20 story, exclude. Claude Desktop fingerprinting (Umber Finch) was Edition 20's lead; Sift/Glistening Summit is follow-on material.",
+   "summary": "Latent Space AINews for Dec 30 (posted 06:33 UTC Dec 31). Headline is Alibaba's Qwen-Image-3.5 (unified generation/editing, 100+ stable edit rounds, up to 10 reference images, RGBA, up to 4.2 MP; $0.008 per input image, $0.012/$0.024 per 1K/2K output; Arena #3 Image Edit) and Qwen Audio 4 TTS (AA #1), without open weights. More relevant for practitioners are the recap items: (1) a reported rollback of zero-data-retention for Claude Opus 5.6: ZDR accounts reportedly get HTTP 400 (direct API) / 403 (Google Cloud) unless they get an exception or accept 30-day logging, up to 2 years for safety-flagged prompts and 7 years for safety scores; Palantir reportedly blocks it; OpenAI pitching 'Private Inference'. UNVERIFIED, one tweet source. (2) Claim that Claude Chat's code sandbox terminates outbound HTTPS at an Anthropic proxy, exposing credentials in plaintext, not disableable on Enterprise (UNVERIFIED). (3) Follow-on Claude Desktop fingerprinting: Sift sends 77-78 parameters to s-cdn.anthropic.com before prompt submission; an in-house collector 'Glistening Summit' reads 23 attributes with WebGL/Canvas fingerprinting. (4) Dario Amodei said Anthropic is moving senior capabilities staff to security as its January top priority. (5) Agent infra: Firecracker microVM sandbox rebuild (-38% latency, -65% cost); HF Harness Leaderboard Lite ($65/harness, sealed fake-model checks); arXiv 2612.45484 sub-agent routing at ~8% cost with 100-200 shortlist; arXiv 2612.41716 solo vs spawn delegation; Spool Rust middleware for 109,000+ agent swarms; Perplexity CLI session import. Treat this issue as a lead sheet; confirm each at primary."
+  },
+  {
+   "title": "AINews: AI Engineer Europe: the Major Themes of 2027 (Dec 29 news recap)",
+   "author": "swyx",
+   "organization": "Latent Space (AI News)",
+   "url": "https://latent.space/p/ainews-gemini-4-breach/",
+   "pub_date": "2026-12-30T10:40:07Z (datePublished 2026-12-30T02:40:07-08:00)",
+   "event_date": "2026-12-29",
+   "paywall": "none",
+   "kind": "news roundup / conference themes",
+   "what_changed": "Editorial lists AIE Europe 2027 themes (Outcome Engines, Verifiable Systems, Sovereign AI); recap covers the Google DeepMind Gemini 4 test-environment breach and Claude 'Umber Finch' fingerprinting (both Edition 20), plus post-training/RL items.",
+   "mechanism": "Applied items: Baseten post-trained Inkling 2 Small into 'Nibbling', cutting output tokens 40% (41K -> 28K) at comparable held-out accuracy; kept only 11% of public SWE tasks after a three-debater + adjudicator agent audit; GRPO domain specialists merged via reverse-KL MOPD in <50 steps; routed long rollouts to a low-concurrency 'latency lane' (128 -> 16) to fix 39% async staleness token waste; XOR weight-delta compression ~5 GB per sync for 394 GB weights. AI21 Adversarial Data Refiner: offline Hacker/Judge/Fixer loops catch reward hacks with >60x fewer rollouts than RL (92 vs ~5,800 on doc drafting; ~80 vs 5K-10K on Terminal Bench 2.0), reproducing 84.6% of Terminal Wrench hacks. Meta FAIR AutoClimb: models rewrote 70-98% of coding rubrics. Memory Self-Play: Qwen3-4B LoCoMo F1 29.98 -> 53.15. LangChain raven-1 trajectory eval model; LangSmith PR-spend tracking for Claude Code/Codex. T3 Code: >1.5 quadrillion tokens in December, agents sending most prompts since Dec 23, ~7,000 PRs merged in November via Effect Workflows.",
+   "evidence_quality": "Secondary tweet aggregation; numbers attributed to vendor threads. Not verified at primary.",
+   "independent_confirmation": "None fetched. UNVERIFIED.",
+   "relevance": "Medium: Baseten data-audit and AI21 reward-hack detection are actionable eval/RL-hygiene leads if primaries are found. Conference CFP note is promotional.",
+   "overlap_with_prior": "Heavy: Gemini 4 breach and Umber Finch were Edition 20 stories (blog.google exfiltration URL, support.claude.com article). Use only the non-overlapping items.",
+   "summary": "Published 10:40 UTC Dec 30 (just inside the window). swyx's quarterly theme editorial for AI Engineer Europe 2027 (Feb 17-19, ExCeL London; CFP closing): 'Outcome Engines' (agents that own outcomes, not tasks, after 2026's Software Factories), 'Verifiable Systems' (software verification, Lean for engineers), new Sovereign AI tracks, and continuing MCP, security, graphs, evals tracks. The Twitter recap leads with the Google DeepMind intrusion (Dec 24-25, employee credential, copies of Gemini 4 Hydrogen/Carbon code; Alphabet 8-K material; weights status unclear) and Anthropic's Umber Finch fingerprinting (185 inspection functions mapped; <10% of desktop users; Addy Osmani apology) -- both already covered. Non-overlapping, practitioner-relevant items: Baseten's 'Nibbling' post-training report (40% fewer output tokens; 11% of public SWE tasks kept after multi-agent audit; latency lane to cut 39% staleness waste), AI21's Adversarial Data Refiner for finding reward hacks offline with >60x fewer rollouts, Meta FAIR AutoClimb rubric self-rewrites, memory self-play RL, LangChain raven-1 trajectory evaluator, Hugging Face defending an agent-driven attack of ~17,000 actions (Delangue interview clip), T3 Code token/PR volumes. Lead sheet only."
+  },
+  {
+   "title": "How AI Agents are Transforming Healthcare | Dhruv Parthasarathy, Commure (Forward Deployed podcast)",
+   "author": "Basil Chatha (host); guest Dhruv Parthasarathy",
+   "organization": "Latent Space / Commure",
+   "url": "https://latent.space/p/how-ai-agents-are-transforming-healthcare-dhruv-parthasarathy-commure/",
+   "pub_date": "2026-12-30T22:45:31Z",
+   "event_date": "2026-12-30",
+   "paywall": "none",
+   "kind": "podcast with transcript (87 min; also on YouTube)",
+   "what_changed": "Production deployment report: Commure's agents write and send ~70% of insurance appeals and do ~90% of insurer-portal claim-status work; counterparties increasingly use agents too.",
+   "mechanism": "Agents on both sides of payer calls; some insurers contractually ban bots and can drop practices caught using them; CTO argues value is in getting claims right first time (15-20% first-pass rejection) rather than automating follow-up calls. Engineering: AI makes each engineer's 'vector' longer, so wrong-direction cost rises; Commure now spends more time on product/technical design before building, prototypes in a day; roles blur; forward deployed engineers for 3+ years, judged on turning one hospital's build into a reusable feature.",
+   "evidence_quality": "Single-company self-report in interview; no methodology for the 70%/90% figures.",
+   "independent_confirmation": "None.",
+   "relevance": "Medium: a concrete agents-in-production case (regulated domain), contract/ToS risk of agent use (bot bans), and an 'invest in upfront design because AI amplifies wrong directions' engineering lesson. Length 87 min; not a Short; sponsorship not stated on page. Worth watching: 58:57 agent vs agent; 1:01:34 why automating calls isn't where the money is; 1:02:17 what AI is doing to billing teams; 1:19:53 how AI changed the engineering team; 1:22:06 forward deployed engineering.",
+   "overlap_with_prior": "None.",
+   "summary": "Latent Space's Forward Deployed series interview (Dec 30) with Commure co-founder/CTO Dhruv Parthasarathy. Commure (merged with Athelas Oct 2023; Athelas raised $70M at $7B in May 2026 per show notes) builds one AI platform for running practices. Agents now write and send about 70% of appeals and do roughly 90% of the work of logging into insurers' portals to check claims. Insurers also answer with agents; Dhruv thinks the sides are evenly matched and worries practices without tools fall behind. Some insurers ban bots in contracts and can cancel a practice caught using one, so agent use is a contractual risk. Insurers reject 15-20% of claims on first try even at well-run practices; he argues effort is better spent getting claims right first time than automating calls, since the person on the phone has little authority and unpaid claims lose value daily. He wouldn't start an AI scribe company today. Engineering lesson: AI lengthens each person's vector, so going the wrong way costs more; the team now invests more in product and technical design before committing, prototypes in a day, and frontend engineers work across design system to backend. Forward deployed engineers (3+ years) must productize one-off hospital builds to avoid becoming a consultancy. Length 87 min; timestamps above."
+  }
+ ],
+ "roster": [
+  {
+   "source": "Simon Willison",
+   "posts_in_window": 4,
+   "latest_post_date": "2027-01-01",
+   "latest_post_title": "Ben Collins quote (non-AI); latest AI item: unkernel (2026-12-31 11:47 pm)",
+   "notes": "Day archives Dec 30, Dec 31, Jan 1 read. In window (after ~09:00 UTC Dec 30): Helen Toner quote on Google's vague exfiltration disclosure (Dec 30 12:44 pm; overlaps Edition 20 Gemini story), Grok 5 and River-1-Base (Dec 31 11:33 pm), unkernel (Dec 31 11:47 pm), two bird 'Sightings' and Ben Collins quote (non-AI). Amos Wenger quote and Jarvis/Skydive note (Dec 30 ~1:20 am) predate cutoff and were in Edition 20 candidates. Count of 4 excludes the two bird sightings."
+  },
+  {
+   "source": "Latent Space",
+   "posts_in_window": 5,
+   "latest_post_date": "2027-01-01",
+   "latest_post_title": "Grok 5 beats Neon, puts SpaceXSI back on the frontier (AINews, 02:03 UTC Jan 1)",
+   "notes": "In window: AINews AIE Europe themes (Dec 30 10:40Z), Commure podcast (Dec 30 22:45Z), AINews Qwen Image 3.5/Audio 4 (Dec 31 06:33Z), 2026 recap podcast with Gergely Orosz (Dec 31 21:37Z; year-in-review, not a candidate), AINews Grok 5 (Jan 1 02:03Z). Dailygram (Dec 29) and #DeClaude were in Edition 20."
+  },
+  {
+   "source": "Hamel Husain",
+   "posts_in_window": 0,
+   "latest_post_date": "2026-12-17",
+   "latest_post_title": "Lies, Damned Lies, and AI Benchmarks",
+   "notes": "Homepage blog table read; date from listing (12/17/26). Promotes AI Evals cohort starting Jan 30."
+  },
+  {
+   "source": "Eugene Yan",
+   "posts_in_window": 0,
+   "latest_post_date": "2026-12-26",
+   "latest_post_title": "2026 Year in Review",
+   "notes": "Personal year review (published_time 2026-12-26T00:00:00Z on page); before window and personal."
+  },
+  {
+   "source": "Chip Huyen",
+   "posts_in_window": 0,
+   "latest_post_date": "2025-01-16",
+   "latest_post_title": "Common pitfalls when building generative AI applications",
+   "notes": "Blog index shows nothing since Jan 2025."
+  },
+  {
+   "source": "Martin Fowler",
+   "posts_in_window": 0,
+   "latest_post_date": "2026-12-21",
+   "latest_post_title": "Fragments: December 21",
+   "notes": "Homepage and recent-changes page read; latest Mon 21 Dec 2026 15:38 EST (already in prior_urls)."
+  },
+  {
+   "source": "Jason Liu",
+   "posts_in_window": 0,
+   "latest_post_date": "2026-07-05",
+   "latest_post_title": "If You Want Taste, You're Gonna Have to Eat",
+   "notes": "Blog archive /writing/archive/2026/ read; /writing/archive/2027/ is 404. Now on OpenAI Codex team."
+  }
+ ]
+}
